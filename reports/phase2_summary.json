@@ -1,0 +1,41 @@
+{
+  "data_hash": "073e4509dd1b",
+  "mlflow_run_id": "1ad83ac568194d4a821148d18adf55ba",
+  "results": [
+    {
+      "model": "Majority Class (Time Split)",
+      "split_type": "time",
+      "accuracy": 0.252283,
+      "macro_f1": 0.036629,
+      "weighted_f1": 0.101649,
+      "train_time_sec": 0.875,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0
+    },
+    {
+      "model": "TF-IDF + LogReg (Time Split)",
+      "split_type": "time",
+      "accuracy": 0.81355,
+      "macro_f1": 0.737738,
+      "weighted_f1": 0.817352,
+      "train_time_sec": 394.138,
+      "latency_median_ms": 1.262,
+      "latency_p95_ms": 2.818
+    },
+    {
+      "model": "TF-IDF + LogReg (Random Split)",
+      "split_type": "random",
+      "accuracy": 0.82235,
+      "macro_f1": 0.753225,
+      "weighted_f1": 0.825892,
+      "train_time_sec": 239.713,
+      "latency_median_ms": 1.262,
+      "latency_p95_ms": 2.818
+    }
+  ],
+  "time_vs_random_gap": {
+    "accuracy_diff": 0.0088,
+    "macro_f1_diff": 0.0155,
+    "weighted_f1_diff": 0.0085
+  }
+}

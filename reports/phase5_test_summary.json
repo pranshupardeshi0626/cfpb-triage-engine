@@ -1,0 +1,82 @@
+{
+  "evaluated_at_utc": "2026-12-07T15:41:46.335220+00:00",
+  "data_hash": "073e4509dd1b",
+  "test_rows": 9213,
+  "test_date_range": [
+    "2026-07-01",
+    "2026-07-29"
+  ],
+  "overall": {
+    "accuracy": 0.814935,
+    "macro_f1": 0.7496,
+    "weighted_f1": 0.817556
+  },
+  "calibration": {
+    "temperature": 0.7226187285432052,
+    "ece": 0.031986,
+    "nll": 0.61975,
+    "brier": 0.279851
+  },
+  "review_queue": {
+    "threshold": 0.7,
+    "auto_handled_count": 6755,
+    "human_review_count": 2458,
+    "auto_coverage": 0.7332,
+    "human_review_share": 0.2668,
+    "auto_accuracy": 0.9033,
+    "auto_macro_f1": 0.8538
+  },
+  "fraud_issue_subset": {
+    "count": 398,
+    "accuracy": 0.7312,
+    "sent_to_human_review_share": 0.3342
+  },
+  "val_vs_test_delta": {
+    "accuracy_delta": 0.0014,
+    "macro_f1_delta": 0.0119,
+    "weighted_f1_delta": 0.0002,
+    "ece_delta": -0.0016
+  },
+  "weekly_breakdown": [
+    {
+      "period": "2026-06-29/2026-07-05",
+      "count": 2442,
+      "accuracy": 0.8141,
+      "macro_f1": 0.7469,
+      "weighted_f1": 0.8154,
+      "human_review_share": 0.2805
+    },
+    {
+      "period": "2026-07-06/2026-07-12",
+      "count": 2990,
+      "accuracy": 0.8107,
+      "macro_f1": 0.7516,
+      "weighted_f1": 0.8124,
+      "human_review_share": 0.2709
+    },
+    {
+      "period": "2026-07-13/2026-07-19",
+      "count": 2474,
+      "accuracy": 0.8116,
+      "macro_f1": 0.7393,
+      "weighted_f1": 0.8161,
+      "human_review_share": 0.2591
+    },
+    {
+      "period": "2026-07-20/2026-07-26",
+      "count": 865,
+      "accuracy": 0.8416,
+      "macro_f1": 0.7652,
+      "weighted_f1": 0.8443,
+      "human_review_share": 0.2382
+    },
+    {
+      "period": "2026-07-27/2026-08-02",
+      "count": 442,
+      "accuracy": 0.8145,
+      "macro_f1": 0.6442,
+      "weighted_f1": 0.8174,
+      "human_review_share": 0.2624
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "data_hash": "073e4509dd1b",
+  "mlflow_run_id": "b2e289359fb14c82baf3c9af040dad4b",
+  "transformer": {
+    "model_name": "huawei-noah/TinyBERT_General_4L_312D",
+    "device": "cpu",
+    "train_rows_used": 2558,
+    "val_rows_evaluated": 15114,
+    "train_time_sec": 611.89,
+    "latency_median_ms": 30.29,
+    "latency_p95_ms": 42.98,
+    "accuracy": 0.405187,
+    "macro_f1": 0.15535,
+    "weighted_f1": 0.317477
+  },
+  "comparison": [
+    {
+      "model": "Majority Class (Time Split)",
+      "accuracy": 0.2523,
+      "macro_f1": 0.0366,
+      "weighted_f1": 0.1016,
+      "train_time_sec": 0.875,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "est_cost_per_1k_usd": 0.0,
+      "f1_Debt collection": 0.0,
+      "f1_Checking or saving": 0.0,
+      "f1_Credit card": 0.0,
+      "f1_Money transfer, vi": 0.0,
+      "f1_Mortgage": 0.0,
+      "f1_Vehicle loan or le": 0.0
+    },
+    {
+      "model": "TF-IDF + LogReg (Time Split)",
+      "accuracy": 0.8135,
+      "macro_f1": 0.7377,
+      "weighted_f1": 0.8174,
+      "train_time_sec": 394.138,
+      "latency_median_ms": 1.262,
+      "latency_p95_ms": 2.818,
+      "est_cost_per_1k_usd": 2e-05,
+      "f1_Debt collection": 0.8792,
+      "f1_Checking or saving": 0.801,
+      "f1_Credit card": 0.8422,
+      "f1_Money transfer, vi": 0.6974,
+      "f1_Mortgage": 0.9382,
+      "f1_Vehicle loan or le": 0.8413
+    },
+    {
+      "model": "Transformer (huawei-noah/TinyBERT_General_4L_312D)",
+      "accuracy": 0.4052,
+      "macro_f1": 0.1554,
+      "weighted_f1": 0.3175,
+      "train_time_sec": 611.89,
+      "latency_median_ms": 30.29,
+      "latency_p95_ms": 42.98,
+      "est_cost_per_1k_usd": 0.00042,
+      "f1_Debt collection": 0.6741,
+      "f1_Checking or saving": 0.4753,
+      "f1_Credit card": 0.1147,
+      "f1_Money transfer, vi": 0.0,
+      "f1_Mortgage": 0.1684,
+      "f1_Vehicle loan or le": 0.071
+    }
+  ]
+}

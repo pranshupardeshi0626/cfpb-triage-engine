@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cfpb-triage-engine"
+version = "0.1.0"
+description = "Production-grade NLP classifier for routing CFPB consumer complaints to financial product teams."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas==2.3.3",
+    "numpy==2.4.4",
+    "scikit-learn==1.9.0",
+    "scipy==1.18.0",
+    "pyarrow==18.1.0",
+    "pyyaml==6.0.3",
+    "python-dotenv==1.1.0",
+    "matplotlib==3.10.9",
+    "seaborn==0.13.0",
+    "torch==2.13.0",
+    "transformers==5.15.1",
+    "fastapi==0.139.2",
+    "uvicorn==0.51.0",
+    "pydantic==2.13.4",
+    "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "ruff==0.8.4",
+    "mlflow==2.19.0",
+    "pre-commit==4.0.1",
+    "streamlit==1.65.0",
+]
+ui = [
+    "streamlit==1.65.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

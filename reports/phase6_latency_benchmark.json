@@ -1,0 +1,17 @@
+{
+  "n_samples": 500,
+  "predictor": {
+    "median_ms": 2.017,
+    "p95_ms": 4.319,
+    "p99_ms": 5.764,
+    "mean_ms": 2.229,
+    "throughput_rps": 448.5
+  },
+  "fastapi_http": {
+    "median_ms": 12.604,
+    "p95_ms": 20.894,
+    "p99_ms": 24.776,
+    "mean_ms": 13.32,
+    "throughput_rps": 75.1
+  }
+}

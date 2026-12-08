@@ -1,0 +1,79 @@
+project:
+  name: cfpb-triage-engine
+  random_seed: 42
+
+paths:
+  raw_data_dir: data/raw          # Overridden by RAW_DATA_DIR env var if set
+  interim_dir: data/interim
+  processed_dir: data/processed
+  reports_dir: reports
+  models_dir: models
+
+columns:
+  date: "Date received"
+  id: "Complaint ID"
+  text: "Consumer complaint narrative"
+  target: "Product"
+  secondary_target: "Issue"
+  # Allowed metadata only if needed for analysis (NEVER used as model features to prevent leakage)
+  # Excluded leakage columns: Company, Company public response, Company response to consumer,
+  # Timely response?, Date sent to company
+
+splits:
+  # Adjusted from initial Mar-Jun / Jul / Aug spec because August 2026 has only
+  # 1 published narrative due to CFPB publication lag (see docs/DATA_CARD.md).
+  train_start: "2026-03-01"
+  train_end: "2026-05-31"
+  val_start: "2026-06-01"
+  val_end: "2026-06-30"
+  test_start: "2026-07-01"
+  test_end: "2026-07-31"
+
+sampling:
+  # Set max_rows to null to keep all rows, or e.g. 110000 for stratified train sampling
+  train_max_rows: 110000
+  train_stratify: true
+  # Val and test are NEVER stratified; set to null to keep all available rows
+  val_max_rows: null
+  test_max_rows: null
+
+text_cleaning:
+  min_words: 5
+  normalize_redactions: true
+  lowercase: false
+
+labels:
+  # Optional mapping to merge or drop rare classes once approved in Phase 1.
+  # Example: {"Prepaid card": "DROP"} or {"Prepaid card": "Credit or prepaid card"}
+  label_mapping: {}
+  drop_labels: []
+
+baseline:
+  tfidf_ngram_range: [1, 2]
+  tfidf_max_features: 100000
+  tfidf_min_df: 3
+  tfidf_sublinear_tf: true
+  logreg_c: 2.0
+  logreg_max_iter: 1000
+  class_weight: "balanced"
+
+transformer:
+  # Configurable HuggingFace model; TinyBERT (4L, 14.5M params) runs ~6.5x faster than
+  # DistilBERT on laptop CPU (1.61s/step vs 10.49s/step). Swap to "distilbert-base-uncased" on GPU.
+  model_name: "huawei-noah/TinyBERT_General_4L_312D"
+  max_length: 128
+  batch_size: 32
+  epochs: 3
+  learning_rate: 1.5e-4
+  cpu_max_train_rows: 2560
+  cpu_max_val_rows: 1000
+  cpu_freeze_bottom_layers: 2
+  cpu_num_threads: 4
+
+review_queue:
+  confidence_threshold: 0.70
+  target_precision_fraud: 0.85
+
+serving:
+  max_text_length: 10000
+  log_raw_text: false

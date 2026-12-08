@@ -1,0 +1,50 @@
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & secrets
+.env
+.env.local
+
+# Data & artifacts (never commit raw/interim/processed data or model weights)
+data/raw/
+data/interim/
+data/processed/
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+*.csv
+*.zip
+*.parquet
+*.pkl
+*.joblib
+*.pt
+*.bin
+*.safetensors
+/models/
+
+# MLflow local tracking
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Logs
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

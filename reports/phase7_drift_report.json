@@ -1,0 +1,37 @@
+{
+  "train_oov_token_rate": 0.006598,
+  "train_vs_val": {
+    "predicted_class_psi": 0.014816,
+    "true_class_psi": 0.010254,
+    "text_length_psi": 0.006697,
+    "oov_token_rate": 0.007935,
+    "ref_review_rate": 0.1839,
+    "target_review_rate": 0.2707,
+    "retrain_alert": true,
+    "alert_reasons": [
+      "review_queue_rate shifted by +8.68% (>= 5%)"
+    ]
+  },
+  "val_vs_test": {
+    "predicted_class_psi": 0.004188,
+    "true_class_psi": 0.003572,
+    "text_length_psi": 0.001923,
+    "oov_token_rate": 0.007882,
+    "ref_review_rate": 0.2707,
+    "target_review_rate": 0.2668,
+    "retrain_alert": false,
+    "alert_reasons": []
+  },
+  "train_vs_test": {
+    "predicted_class_psi": 0.025712,
+    "true_class_psi": 0.021339,
+    "text_length_psi": 0.007722,
+    "oov_token_rate": 0.007882,
+    "ref_review_rate": 0.1839,
+    "target_review_rate": 0.2668,
+    "retrain_alert": true,
+    "alert_reasons": [
+      "review_queue_rate shifted by +8.29% (>= 5%)"
+    ]
+  }
+}
