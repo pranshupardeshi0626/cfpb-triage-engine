@@ -1,0 +1,501 @@
+complaint_id,true_product,predicted_product,confidence,needs_review
+22752219,"Money transfer, virtual currency, or money service",Checking or savings account,0.5842,True
+22752235,Student loan,Student loan,1.0,False
+22752337,Credit card,Credit card,0.7241,False
+22752413,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.3621,True
+22752418,Debt collection,Credit reporting or other personal consumer reports,0.9405,False
+22752517,Debt collection,Debt collection,0.9756,False
+22752519,Credit card,Credit card,0.9487,False
+22752554,Debt collection,Debt collection,0.9696,False
+22752560,Checking or savings account,Checking or savings account,0.757,False
+22752589,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.7724,False
+22752603,Debt collection,Debt collection,0.991,False
+22752645,Debt collection,Credit reporting or other personal consumer reports,0.2312,True
+22752692,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.5897,True
+22752718,Credit card,Credit card,0.3607,True
+22752724,Checking or savings account,"Money transfer, virtual currency, or money service",0.3777,True
+22752728,Credit card,Credit card,0.9783,False
+22752743,Credit card,Credit reporting or other personal consumer reports,0.9832,False
+22752752,Credit card,Credit card,0.8219,False
+22752792,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.7128,False
+22752793,Debt collection,Debt collection,0.9815,False
+22752844,Vehicle loan or lease,Credit reporting or other personal consumer reports,0.866,False
+22752854,Debt collection,Debt collection,0.9007,False
+22752858,Student loan,Student loan,0.8667,False
+22752859,Debt collection,Debt collection,0.8654,False
+22752887,Checking or savings account,"Money transfer, virtual currency, or money service",0.6091,True
+22752902,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.9804,False
+22752916,Debt collection,Debt collection,0.9247,False
+22752919,Vehicle loan or lease,Vehicle loan or lease,0.9972,False
+22752940,Checking or savings account,Credit card,0.4544,True
+22752960,Checking or savings account,Checking or savings account,0.6224,True
+22752968,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.5473,True
+22753053,Checking or savings account,Checking or savings account,0.984,False
+22753066,Mortgage,Mortgage,0.9992,False
+22753163,Checking or savings account,Checking or savings account,0.6607,True
+22753164,Debt collection,Credit reporting or other personal consumer reports,0.8071,False
+22753293,Mortgage,Mortgage,0.9982,False
+22753296,Debt collection,Debt collection,0.99,False
+22753422,Prepaid card,Credit card,0.6693,True
+22753431,"Payday loan, title loan, personal loan, or advance loan",Debt collection,0.3762,True
+22753489,Checking or savings account,Checking or savings account,0.9565,False
+22753561,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9918,False
+22753745,Credit card,Credit card,0.8354,False
+22753783,Student loan,Student loan,0.6276,True
+22753829,Debt collection,Debt collection,0.832,False
+22753850,Vehicle loan or lease,Debt collection,0.4152,True
+22753871,Credit card,Credit card,0.9593,False
+22753921,Credit card,"Money transfer, virtual currency, or money service",0.8091,False
+22753958,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9973,False
+22753960,Debt collection,Credit reporting or other personal consumer reports,0.5123,True
+22753964,Checking or savings account,Checking or savings account,0.8757,False
+22753999,Debt collection,Debt collection,0.2359,True
+22754012,Debt or credit management,Debt collection,0.987,False
+22754039,Credit card,Debt collection,0.6454,True
+22754047,Credit card,Credit card,0.3669,True
+22754050,Debt collection,Debt collection,0.9192,False
+22754057,Checking or savings account,"Money transfer, virtual currency, or money service",0.7647,False
+22754079,Credit card,Credit card,0.9529,False
+22754113,Debt collection,Credit reporting or other personal consumer reports,0.5197,True
+22754125,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.8324,False
+22754155,Checking or savings account,"Money transfer, virtual currency, or money service",0.5601,True
+22754183,Checking or savings account,Checking or savings account,0.5747,True
+22754207,Checking or savings account,Checking or savings account,0.7786,False
+22754272,Checking or savings account,Checking or savings account,0.8173,False
+22754485,Credit card,Credit card,0.9864,False
+22754549,Debt collection,Debt collection,0.5496,True
+22754721,Credit card,Credit card,0.994,False
+22754801,Debt collection,Debt collection,0.9969,False
+22754805,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.4807,True
+22754809,Checking or savings account,Checking or savings account,0.7935,False
+22754833,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.9964,False
+22754857,Debt collection,Vehicle loan or lease,0.957,False
+22754859,Mortgage,Mortgage,0.9824,False
+22754866,Mortgage,Mortgage,0.4475,True
+22754867,Mortgage,Mortgage,0.9101,False
+22754947,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.8835,False
+22754960,Checking or savings account,Checking or savings account,0.2313,True
+22754988,Checking or savings account,Checking or savings account,0.9767,False
+22754991,Mortgage,Mortgage,0.9977,False
+22755138,Debt collection,Debt collection,0.3046,True
+22755172,Checking or savings account,Checking or savings account,0.8077,False
+22755207,Checking or savings account,"Money transfer, virtual currency, or money service",0.9838,False
+22755269,Credit card,Credit card,0.8614,False
+22755300,Checking or savings account,Checking or savings account,0.9967,False
+22755385,Debt collection,Debt collection,0.9772,False
+22755475,Debt collection,Debt collection,0.803,False
+22755579,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8464,False
+22755616,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.4725,True
+22755724,Credit card,Credit card,0.99,False
+22755743,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.849,False
+22755835,Student loan,Student loan,0.9999,False
+22755887,Debt collection,Debt collection,0.9928,False
+22755893,Debt collection,Debt collection,0.745,False
+22755908,Debt collection,Debt collection,0.9928,False
+22755926,Debt collection,Debt collection,0.995,False
+22756000,Debt collection,Debt collection,0.7553,False
+22756035,Debt collection,Debt collection,0.989,False
+22756083,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.8977,False
+22756098,Credit card,"Money transfer, virtual currency, or money service",0.6802,True
+22756331,Checking or savings account,"Money transfer, virtual currency, or money service",0.559,True
+22756334,Credit card,"Money transfer, virtual currency, or money service",0.732,False
+22756400,Credit card,"Money transfer, virtual currency, or money service",0.5058,True
+22756434,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.4334,True
+22756438,Mortgage,Mortgage,0.9999,False
+22756470,Credit card,Credit card,0.9527,False
+22756726,Checking or savings account,"Money transfer, virtual currency, or money service",0.915,False
+22756746,Debt collection,Debt collection,0.5844,True
+22756832,Checking or savings account,Checking or savings account,0.5397,True
+22756867,Student loan,Debt collection,0.9316,False
+22757088,Checking or savings account,"Money transfer, virtual currency, or money service",0.5506,True
+22757186,Checking or savings account,Checking or savings account,0.8714,False
+22757229,Credit card,Credit card,0.816,False
+22757257,Student loan,Student loan,0.5829,True
+22757289,Checking or savings account,"Money transfer, virtual currency, or money service",0.5083,True
+22757322,Credit card,Credit card,0.9896,False
+22757382,Checking or savings account,Checking or savings account,0.9405,False
+22757410,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.384,True
+22757623,Checking or savings account,Checking or savings account,0.9384,False
+22757676,"Money transfer, virtual currency, or money service",Prepaid card,0.5225,True
+22757842,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.7188,False
+22757953,Credit card,Credit card,0.9642,False
+22758113,Mortgage,Mortgage,0.9432,False
+22758143,Debt collection,Credit card,0.5429,True
+22758172,Mortgage,Mortgage,0.9993,False
+22758194,Debt or credit management,Debt or credit management,0.3531,True
+22758231,Checking or savings account,Checking or savings account,0.94,False
+22758350,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.5646,True
+22758351,Debt collection,Debt collection,0.9964,False
+22758723,Checking or savings account,Checking or savings account,0.7203,False
+22758780,Debt collection,Debt collection,0.5977,True
+22758866,Checking or savings account,Checking or savings account,0.9158,False
+22759117,Credit card,Credit card,0.9903,False
+22759153,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9921,False
+22759253,Checking or savings account,Checking or savings account,0.346,True
+22759467,Mortgage,Mortgage,0.9715,False
+22759659,Debt collection,Debt collection,0.6298,True
+22759718,"Money transfer, virtual currency, or money service",Checking or savings account,0.6488,True
+22759748,Debt collection,Debt collection,0.9962,False
+22759820,"Money transfer, virtual currency, or money service",Checking or savings account,0.9127,False
+22759904,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9042,False
+22760075,Checking or savings account,Checking or savings account,0.9197,False
+22760120,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.7918,False
+22760132,Checking or savings account,Checking or savings account,0.9719,False
+22760138,Vehicle loan or lease,Vehicle loan or lease,0.7671,False
+22760154,Checking or savings account,"Payday loan, title loan, personal loan, or advance loan",0.9867,False
+22760262,Debt collection,Debt collection,0.511,True
+22760265,Debt collection,Credit card,0.5545,True
+22760372,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.9704,False
+22760379,Credit card,Credit card,0.935,False
+22760427,Vehicle loan or lease,Vehicle loan or lease,0.898,False
+22760428,Mortgage,Mortgage,0.9951,False
+22760464,Checking or savings account,Checking or savings account,0.8906,False
+22760477,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.987,False
+22760485,Checking or savings account,Checking or savings account,0.9409,False
+22760681,Checking or savings account,"Money transfer, virtual currency, or money service",0.8997,False
+22760697,Debt collection,Debt collection,0.9871,False
+22760700,Prepaid card,Checking or savings account,0.451,True
+22760703,Credit card,Credit card,0.6821,True
+22760847,Mortgage,Mortgage,0.9923,False
+22760964,Checking or savings account,Checking or savings account,0.9803,False
+22761065,Student loan,Student loan,0.8665,False
+22761221,Checking or savings account,Checking or savings account,0.7829,False
+22761227,Credit card,Credit card,0.9864,False
+22761233,Debt collection,Debt collection,0.9644,False
+22761277,Mortgage,Mortgage,0.7025,False
+22761290,Checking or savings account,Checking or savings account,0.9014,False
+22761325,Checking or savings account,Checking or savings account,0.9969,False
+22761369,Mortgage,Mortgage,0.9205,False
+22761440,Student loan,Student loan,0.9506,False
+22761494,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.5587,True
+22761496,Debt collection,Debt collection,0.7138,False
+22761497,Debt collection,Debt collection,0.7398,False
+22761594,Checking or savings account,"Money transfer, virtual currency, or money service",0.7424,False
+22761681,Checking or savings account,"Money transfer, virtual currency, or money service",0.5187,True
+22761807,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8976,False
+22761872,Credit card,Credit card,0.8754,False
+22761962,Mortgage,Mortgage,0.9989,False
+22761965,Checking or savings account,Checking or savings account,0.7752,False
+22762028,"Money transfer, virtual currency, or money service",Checking or savings account,0.7998,False
+22762079,Checking or savings account,Checking or savings account,0.7607,False
+22762115,Debt collection,"Payday loan, title loan, personal loan, or advance loan",0.6389,True
+22762180,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.7492,False
+22762326,Debt collection,Debt collection,0.9919,False
+22762329,Checking or savings account,"Money transfer, virtual currency, or money service",0.7309,False
+22762365,Vehicle loan or lease,Vehicle loan or lease,0.7619,False
+22762406,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9982,False
+22762453,Credit card,Credit card,0.9084,False
+22762461,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9245,False
+22762502,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8823,False
+22762572,Vehicle loan or lease,Vehicle loan or lease,0.8124,False
+22762629,Checking or savings account,Checking or savings account,0.9824,False
+22762691,Checking or savings account,Checking or savings account,0.4352,True
+22762805,Checking or savings account,Checking or savings account,0.9452,False
+22762835,Mortgage,"Payday loan, title loan, personal loan, or advance loan",0.2268,True
+22762880,Mortgage,Mortgage,0.9997,False
+22762912,Student loan,Student loan,0.9986,False
+22762913,Debt collection,Debt collection,0.9836,False
+22763033,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8467,False
+22763116,Credit card,Credit card,0.4086,True
+22763157,Checking or savings account,Checking or savings account,0.9594,False
+22763177,Checking or savings account,Checking or savings account,0.3753,True
+22763201,Credit card,Credit card,0.9739,False
+22763319,Checking or savings account,Checking or savings account,0.9962,False
+22763343,Debt collection,Student loan,0.9409,False
+22763405,Debt collection,Debt collection,0.6466,True
+22763517,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9771,False
+22763534,Debt collection,Debt collection,0.9923,False
+22763559,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.4633,True
+22763610,Prepaid card,Checking or savings account,0.8747,False
+22763626,Vehicle loan or lease,Credit reporting or other personal consumer reports,0.3549,True
+22763635,Student loan,Student loan,0.984,False
+22763649,Credit card,Credit card,0.7627,False
+22763651,Debt collection,Debt collection,0.9641,False
+22763699,Checking or savings account,Checking or savings account,0.9448,False
+22763701,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.4329,True
+22763705,Mortgage,Checking or savings account,0.4715,True
+22763831,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.7222,False
+22763874,Checking or savings account,Checking or savings account,0.6258,True
+22763878,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8643,False
+22763916,Checking or savings account,Checking or savings account,0.9323,False
+22764047,Debt collection,Debt collection,0.7957,False
+22764058,Debt collection,Mortgage,0.9998,False
+22764068,Credit card,Credit card,0.8163,False
+22764074,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8641,False
+22764080,Debt collection,Debt collection,0.9949,False
+22764109,Checking or savings account,Checking or savings account,0.6243,True
+22764205,Vehicle loan or lease,Vehicle loan or lease,0.998,False
+22764247,Credit card,Credit card,0.9944,False
+22764263,Vehicle loan or lease,Vehicle loan or lease,0.9897,False
+22764303,Credit card,Credit card,0.9691,False
+22764399,Credit card,Credit card,0.9805,False
+22764414,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.877,False
+22764427,Checking or savings account,Checking or savings account,0.9883,False
+22764431,Mortgage,Mortgage,0.9838,False
+22764457,Credit card,Credit card,0.9575,False
+22764480,Checking or savings account,Checking or savings account,0.605,True
+22764520,Student loan,Student loan,0.9997,False
+22764539,Checking or savings account,"Money transfer, virtual currency, or money service",0.8138,False
+22764542,Debt collection,Debt collection,0.9807,False
+22764569,Debt collection,Debt collection,0.6474,True
+22764570,Credit card,Credit card,0.6483,True
+22764656,Debt collection,"Payday loan, title loan, personal loan, or advance loan",0.396,True
+22764710,Mortgage,"Payday loan, title loan, personal loan, or advance loan",0.6358,True
+22764973,Debt collection,Debt collection,0.9382,False
+22764986,"Payday loan, title loan, personal loan, or advance loan",Credit card,0.238,True
+22765052,Checking or savings account,Checking or savings account,0.5967,True
+22765068,Prepaid card,Checking or savings account,0.8648,False
+22765073,Checking or savings account,Checking or savings account,0.748,False
+22765077,Vehicle loan or lease,Vehicle loan or lease,0.5711,True
+22765096,Mortgage,Mortgage,0.9747,False
+22765157,Credit card,Credit card,0.8497,False
+22765192,Debt collection,Debt collection,0.9989,False
+22765213,Debt collection,Debt collection,0.9564,False
+22765260,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.4579,True
+22765278,Debt collection,Debt collection,0.9929,False
+22765351,Checking or savings account,"Money transfer, virtual currency, or money service",0.5801,True
+22765352,Credit card,Credit card,0.9988,False
+22765361,"Money transfer, virtual currency, or money service",Credit card,0.8712,False
+22765390,Checking or savings account,Checking or savings account,0.79,False
+22765483,Checking or savings account,Checking or savings account,0.8701,False
+22765523,Debt collection,Credit reporting or other personal consumer reports,0.7344,False
+22765531,Debt collection,Debt collection,0.9517,False
+22765647,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.86,False
+22765697,Debt collection,Debt collection,0.5642,True
+22765804,Student loan,Student loan,0.9942,False
+22765849,Debt collection,Debt collection,0.6275,True
+22765855,"Money transfer, virtual currency, or money service",Prepaid card,0.5586,True
+22765871,Credit card,Credit card,0.9888,False
+22765876,Checking or savings account,Checking or savings account,0.7676,False
+22765924,Debt collection,Debt collection,0.6811,True
+22765963,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.8627,False
+22766073,Vehicle loan or lease,Debt collection,0.3582,True
+22766241,Checking or savings account,"Money transfer, virtual currency, or money service",0.4691,True
+22766264,Mortgage,Mortgage,0.9577,False
+22766316,Mortgage,Mortgage,0.9997,False
+22766419,Mortgage,Mortgage,0.9981,False
+22766449,Checking or savings account,Checking or savings account,0.9373,False
+22766459,Debt collection,Debt collection,0.5305,True
+22766463,Checking or savings account,Checking or savings account,0.641,True
+22766475,Mortgage,"Payday loan, title loan, personal loan, or advance loan",0.4644,True
+22766507,Vehicle loan or lease,Vehicle loan or lease,0.997,False
+22766512,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9871,False
+22766540,Checking or savings account,Checking or savings account,0.9852,False
+22766663,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.9666,False
+22766665,Credit card,Credit card,0.8091,False
+22766837,Checking or savings account,Checking or savings account,0.911,False
+22766849,Checking or savings account,Checking or savings account,0.4887,True
+22766880,Debt collection,Debt collection,0.7957,False
+22766882,Mortgage,Mortgage,0.9781,False
+22766942,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.9828,False
+22767033,Debt collection,Debt collection,0.7527,False
+22767037,Debt collection,Debt collection,0.7853,False
+22767063,Checking or savings account,Checking or savings account,0.9498,False
+22767074,Debt collection,Debt collection,0.9782,False
+22767209,Debt collection,Debt collection,0.9797,False
+22767253,Mortgage,Mortgage,0.999,False
+22767418,Debt collection,Debt collection,0.9883,False
+22767421,Checking or savings account,Checking or savings account,0.9556,False
+22767434,Mortgage,Mortgage,0.9226,False
+22767442,Credit card,Credit card,0.6983,True
+22767454,"Money transfer, virtual currency, or money service",Credit card,0.6573,True
+22767479,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.7575,False
+22767558,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9858,False
+22767633,Credit card,Credit card,0.9602,False
+22767654,Checking or savings account,Mortgage,0.6307,True
+22767700,Credit card,"Money transfer, virtual currency, or money service",0.9836,False
+22767736,Vehicle loan or lease,Debt collection,0.939,False
+22767845,Debt collection,Debt collection,0.9967,False
+22767900,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8773,False
+22767917,Debt collection,Debt collection,0.6732,True
+22767932,Mortgage,Mortgage,0.9637,False
+22767960,Debt collection,Credit card,0.3848,True
+22767992,Credit card,Credit card,0.9394,False
+22768059,Credit card,Credit card,0.8793,False
+22768185,Debt collection,Credit reporting or other personal consumer reports,0.2225,True
+22768200,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.5713,True
+22768211,Debt collection,Debt collection,0.9243,False
+22768274,Student loan,Student loan,0.9923,False
+22768300,Credit card,Debt collection,0.6182,True
+22768420,Checking or savings account,"Money transfer, virtual currency, or money service",0.4016,True
+22768576,Checking or savings account,Credit card,0.3612,True
+22768628,Checking or savings account,Checking or savings account,0.5198,True
+22768676,Vehicle loan or lease,Vehicle loan or lease,0.9248,False
+22768714,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.7407,False
+22768786,Credit card,Credit card,0.9683,False
+22768807,Credit card,Credit card,0.9861,False
+22768822,Checking or savings account,Checking or savings account,0.5163,True
+22768882,Credit card,Checking or savings account,0.5323,True
+22768904,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9622,False
+22768909,Credit card,Debt collection,0.6736,True
+22768953,Checking or savings account,"Money transfer, virtual currency, or money service",0.8443,False
+22769048,Credit card,Credit card,0.6072,True
+22769056,Checking or savings account,Checking or savings account,0.9702,False
+22769292,Checking or savings account,Checking or savings account,0.9092,False
+22769351,Debt collection,Debt collection,0.989,False
+22769386,Credit card,Credit card,0.9603,False
+22769389,Checking or savings account,Checking or savings account,0.7131,False
+22769391,Credit card,Credit card,0.9918,False
+22769408,Checking or savings account,"Money transfer, virtual currency, or money service",0.8543,False
+22769420,Checking or savings account,Checking or savings account,0.8653,False
+22769453,Mortgage,Mortgage,0.9972,False
+22769494,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.6919,True
+22769593,Debt collection,Debt collection,0.8554,False
+22769604,Credit card,Checking or savings account,0.4718,True
+22769616,Credit card,Credit card,0.9941,False
+22769644,Vehicle loan or lease,Vehicle loan or lease,0.3611,True
+22769742,Credit card,Credit card,0.9902,False
+22769750,Vehicle loan or lease,Credit card,0.3587,True
+22769754,Mortgage,Mortgage,0.8547,False
+22769756,Credit card,Credit card,0.4781,True
+22769812,Debt collection,Debt collection,0.7778,False
+22769932,Debt collection,Debt collection,0.977,False
+22769937,Credit card,Credit card,0.7877,False
+22770035,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.8822,False
+22770040,Credit card,Credit card,0.9772,False
+22770092,Credit card,Credit card,0.9703,False
+22770118,Debt collection,Debt collection,0.977,False
+22770140,Debt collection,Debt collection,0.9851,False
+22770227,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.5957,True
+22770279,Prepaid card,Checking or savings account,0.6467,True
+22770382,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.6366,True
+22770431,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9867,False
+22770447,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.7552,False
+22770471,"Money transfer, virtual currency, or money service",Checking or savings account,0.9847,False
+22770479,Mortgage,Mortgage,0.9102,False
+22770483,Debt collection,Debt collection,0.9339,False
+22770501,Debt collection,Credit reporting or other personal consumer reports,0.6491,True
+22770532,Mortgage,Mortgage,0.9993,False
+22770536,Checking or savings account,"Money transfer, virtual currency, or money service",0.9497,False
+22770567,"Money transfer, virtual currency, or money service",Checking or savings account,0.9217,False
+22770585,Mortgage,Mortgage,1.0,False
+22770590,Mortgage,Mortgage,0.9392,False
+22770613,Checking or savings account,Checking or savings account,0.998,False
+22770623,Debt collection,"Payday loan, title loan, personal loan, or advance loan",0.4594,True
+22770639,Credit card,Credit card,0.6576,True
+22770648,Vehicle loan or lease,Vehicle loan or lease,0.9985,False
+22770654,Debt collection,Debt collection,0.8445,False
+22770656,Debt collection,Debt collection,0.4746,True
+22770666,Checking or savings account,Checking or savings account,0.9587,False
+22770689,Student loan,Student loan,0.8801,False
+22770748,Checking or savings account,Checking or savings account,0.9912,False
+22770794,Mortgage,Mortgage,0.9999,False
+22770819,Checking or savings account,Checking or savings account,0.7861,False
+22770887,Checking or savings account,Checking or savings account,0.733,False
+22770953,Credit card,Credit card,0.9124,False
+22770991,Prepaid card,Prepaid card,0.4694,True
+22771009,Checking or savings account,Checking or savings account,0.2244,True
+22771034,Debt collection,Debt collection,0.7658,False
+22771071,Checking or savings account,Checking or savings account,0.9889,False
+22771074,Debt collection,Debt collection,0.7949,False
+22771090,Mortgage,Mortgage,0.9445,False
+22771183,Checking or savings account,Checking or savings account,0.5711,True
+22771209,Credit card,Credit card,0.751,False
+22771306,Credit card,Credit card,0.9863,False
+22771357,Credit card,Credit reporting or other personal consumer reports,0.4089,True
+22771393,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.8181,False
+22771466,Debt collection,Debt collection,0.8015,False
+22771496,Credit card,Credit card,0.9815,False
+22771520,Student loan,Student loan,0.9997,False
+22771563,Vehicle loan or lease,Vehicle loan or lease,0.7563,False
+22771568,"Money transfer, virtual currency, or money service",Checking or savings account,0.7174,False
+22771578,Checking or savings account,Checking or savings account,0.9171,False
+22771611,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.6884,True
+22771620,Debt collection,Debt collection,0.9911,False
+22771628,Checking or savings account,Checking or savings account,0.528,True
+22771629,Checking or savings account,Checking or savings account,0.9414,False
+22771640,Credit card,Credit card,0.9959,False
+22771652,Credit card,Credit card,0.9959,False
+22771654,Student loan,Student loan,0.9955,False
+22771668,Debt collection,Debt collection,0.983,False
+22771677,Debt collection,Debt collection,0.7034,False
+22771724,Debt collection,Debt collection,0.9218,False
+22771744,Checking or savings account,"Money transfer, virtual currency, or money service",0.9901,False
+22771780,Debt collection,Debt collection,0.9831,False
+22771854,Checking or savings account,Checking or savings account,0.9708,False
+22771981,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.855,False
+22771993,Debt collection,Debt collection,0.8462,False
+22772010,Credit card,Checking or savings account,0.535,True
+22772033,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.7928,False
+22772107,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9207,False
+22772215,Credit card,Credit card,0.9965,False
+22772277,Debt collection,Credit reporting or other personal consumer reports,0.9054,False
+22772297,Debt collection,Debt collection,0.9779,False
+22772300,Checking or savings account,"Money transfer, virtual currency, or money service",0.7845,False
+22772373,Credit card,Credit card,0.5561,True
+22772424,Debt collection,Debt collection,0.9977,False
+22772427,Credit card,Credit card,0.8308,False
+22772438,Vehicle loan or lease,"Payday loan, title loan, personal loan, or advance loan",0.3421,True
+22772474,Checking or savings account,Checking or savings account,0.9136,False
+22772475,Debt collection,Credit reporting or other personal consumer reports,0.8933,False
+22772481,Checking or savings account,Checking or savings account,0.7446,False
+22772483,Debt collection,Debt collection,0.828,False
+22772484,Debt collection,Debt collection,0.7685,False
+22772578,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9849,False
+22772590,Checking or savings account,Checking or savings account,0.7984,False
+22772631,Debt collection,Debt collection,0.8873,False
+22772638,Credit card,Credit card,0.9965,False
+22772652,Vehicle loan or lease,Checking or savings account,0.4711,True
+22772671,Mortgage,Mortgage,1.0,False
+22772721,Checking or savings account,Checking or savings account,0.7047,False
+22772819,Mortgage,Mortgage,0.9968,False
+22772951,Debt collection,Debt collection,0.7961,False
+22772957,Debt collection,Debt collection,0.962,False
+22773017,Credit card,Credit card,0.9856,False
+22773075,Student loan,Student loan,0.9863,False
+22773093,Mortgage,Mortgage,0.9525,False
+22773112,Mortgage,Mortgage,0.9935,False
+22773131,Credit card,Credit card,0.7876,False
+22773161,Credit card,Credit card,0.987,False
+22773208,Student loan,Student loan,0.8657,False
+22773216,Mortgage,Mortgage,0.8778,False
+22773284,Debt collection,Debt collection,0.8365,False
+22773291,Credit card,Credit card,0.5891,True
+22773314,"Money transfer, virtual currency, or money service","Money transfer, virtual currency, or money service",0.9662,False
+22773375,Checking or savings account,Checking or savings account,0.8219,False
+22773622,Debt collection,Debt collection,0.513,True
+22773634,Checking or savings account,Checking or savings account,0.9419,False
+22773752,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.5399,True
+22773787,Credit reporting or other personal consumer reports,Credit card,0.4878,True
+22773822,Checking or savings account,Checking or savings account,0.7133,False
+22773843,Checking or savings account,Checking or savings account,0.8738,False
+22773844,Credit card,Credit card,0.9838,False
+22773849,Checking or savings account,Checking or savings account,0.9206,False
+22773865,Student loan,Prepaid card,0.4802,True
+22773906,Student loan,Credit card,0.299,True
+22774003,Checking or savings account,Credit card,0.4295,True
+22774070,Student loan,Student loan,0.9882,False
+22774075,Debt collection,Debt collection,0.9407,False
+22774087,Debt collection,Debt collection,0.975,False
+22774110,Vehicle loan or lease,Vehicle loan or lease,0.75,False
+22774143,Debt collection,Debt collection,0.8766,False
+22774165,"Payday loan, title loan, personal loan, or advance loan","Payday loan, title loan, personal loan, or advance loan",0.3744,True
+22774185,Credit reporting or other personal consumer reports,Credit reporting or other personal consumer reports,0.9926,False
+22774275,Debt collection,Debt collection,0.9017,False
+22774367,Debt collection,Debt collection,0.8502,False
+22774378,Credit card,Credit card,0.9106,False
+22774380,Credit card,Credit card,0.8881,False
+22774425,Debt collection,Debt collection,0.9705,False
+22774701,Credit card,Credit card,0.9766,False
+22774844,Credit card,"Money transfer, virtual currency, or money service",0.9505,False
+22774847,Credit card,Credit card,0.6394,True
+22774848,Credit card,Credit card,0.9481,False
+22774852,Debt collection,"Money transfer, virtual currency, or money service",0.7658,False
+22774866,Credit card,Credit card,0.9094,False
+22775045,Checking or savings account,Checking or savings account,0.916,False
+22775055,Checking or savings account,Checking or savings account,0.7155,False
+22775137,Mortgage,Mortgage,0.9819,False
+22775290,Debt collection,Debt collection,0.9721,False
+22775315,Mortgage,Mortgage,0.9974,False
+22775433,Checking or savings account,Checking or savings account,0.986,False
+22775495,Debt collection,Debt collection,0.9969,False
+22775497,Checking or savings account,Checking or savings account,0.992,False
+22775548,Debt collection,Debt collection,0.9732,False
+22775581,Debt collection,Debt collection,0.9566,False
+22775659,Credit card,Credit card,0.6589,True
+22775731,Checking or savings account,"Money transfer, virtual currency, or money service",0.8744,False
+22775747,Student loan,Student loan,0.9979,False
+22775750,Mortgage,Mortgage,0.8613,False
+22775866,Credit card,Debt collection,0.4061,True
+22775933,Checking or savings account,Credit card,0.3218,True
+22776005,Debt collection,Debt collection,0.9884,False

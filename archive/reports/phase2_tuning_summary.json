@@ -1,0 +1,111 @@
+{
+  "data_hash": "073e4509dd1b",
+  "cost_assumptions": {
+    "hourly_cpu_usd": 0.05,
+    "assumed_hardware": "2-vCPU small CPU container (~$0.05/hr)",
+    "formula": "(latency_median_ms / 1000) * 1000 / 3600 * hourly_cpu_usd"
+  },
+  "best_tuned_logreg": {
+    "trial": "logreg_C2.0_w13_150k_df3_bal",
+    "vectorizer": "word_1_3_150k_df3",
+    "ngram_range": "(1, 3)",
+    "use_char_ngrams": false,
+    "max_features": 150000,
+    "min_df": 3,
+    "C": 2.0,
+    "class_weight": "balanced",
+    "accuracy": 0.8147,
+    "macro_f1": 0.7411,
+    "weighted_f1": 0.8182,
+    "train_time_sec": 425.81,
+    "latency_median_ms": 8.106,
+    "latency_p95_ms": 36.804,
+    "est_cost_per_1k_usd": 0.000113
+  },
+  "comparison": [
+    {
+      "model": "Majority Class (Time Split)",
+      "train_rows_used": 53984,
+      "val_rows": 15114,
+      "accuracy": 0.2523,
+      "macro_f1": 0.0366,
+      "weighted_f1": 0.1016,
+      "train_time_sec": 0.875,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "est_cost_per_1k_usd": 0.0
+    },
+    {
+      "model": "TF-IDF + LogReg (Time Split)",
+      "train_rows_used": 53984,
+      "val_rows": 15114,
+      "accuracy": 0.8135,
+      "macro_f1": 0.7377,
+      "weighted_f1": 0.8174,
+      "train_time_sec": 394.138,
+      "latency_median_ms": 1.262,
+      "latency_p95_ms": 2.818,
+      "est_cost_per_1k_usd": 1.8e-05
+    },
+    {
+      "model": "Tuned TF-IDF + LogReg (logreg_C2.0_w13_150k_df3_bal)",
+      "train_rows_used": 53984,
+      "val_rows": 15114,
+      "accuracy": 0.8147,
+      "macro_f1": 0.7411,
+      "weighted_f1": 0.8182,
+      "train_time_sec": 425.81,
+      "latency_median_ms": 8.106,
+      "latency_p95_ms": 36.804,
+      "est_cost_per_1k_usd": 0.000113
+    },
+    {
+      "model": "TF-IDF + LinearSVC (Calibrated)",
+      "train_rows_used": 53984,
+      "val_rows": 15114,
+      "accuracy": 0.8249,
+      "macro_f1": 0.7435,
+      "weighted_f1": 0.8213,
+      "train_time_sec": 108.07,
+      "latency_median_ms": 5.973,
+      "latency_p95_ms": 9.221,
+      "est_cost_per_1k_usd": 8.3e-05
+    },
+    {
+      "model": "TF-IDF + ComplementNB (alpha=0.5)",
+      "train_rows_used": 53984,
+      "val_rows": 15114,
+      "accuracy": 0.7664,
+      "macro_f1": 0.6116,
+      "weighted_f1": 0.7467,
+      "train_time_sec": 52.43,
+      "latency_median_ms": 7.056,
+      "latency_p95_ms": 14.246,
+      "est_cost_per_1k_usd": 9.8e-05
+    },
+    {
+      "model": "all-MiniLM-L6-v2 + LogReg (10,000 train)",
+      "train_rows_used": 10000,
+      "val_rows": 15114,
+      "accuracy": 0.708,
+      "macro_f1": 0.625,
+      "weighted_f1": 0.7291,
+      "train_time_sec": 1260.16,
+      "latency_median_ms": 668.342,
+      "latency_p95_ms": 912.49,
+      "est_cost_per_1k_usd": 0.009283
+    },
+    {
+      "model": "Transformer (huawei-noah/TinyBERT_General_4L_312D, CPU subset)",
+      "train_rows_used": 2558,
+      "val_rows": 15114,
+      "accuracy": 0.4052,
+      "macro_f1": 0.1553,
+      "weighted_f1": 0.3175,
+      "train_time_sec": 611.89,
+      "latency_median_ms": 30.29,
+      "latency_p95_ms": 42.98,
+      "est_cost_per_1k_usd": 0.000421
+    }
+  ]
+}

@@ -17,13 +17,14 @@ dist/
 .env
 .env.local
 
-# Data & artifacts (never commit raw/interim/processed data or model weights)
-data/raw/
-data/interim/
-data/processed/
+# Raw/processed data and model weights (never commit datasets or large weights)
+data/raw/*
+data/interim/*
+data/processed/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
+/models/
 *.csv
 *.zip
 *.parquet
@@ -32,7 +33,14 @@ data/processed/
 *.pt
 *.bin
 *.safetensors
-/models/
+
+# Track reports and documentation explicitly
+!reports/
+!reports/*.csv
+!reports/*.json
+!reports/*.png
+!reports/*.md
+!docs/
 
 # MLflow local tracking
 mlruns/
@@ -42,6 +50,7 @@ mlflow.db
 # Logs
 logs/
 *.log
+!reports/test_eval_audit.log
 
 # OS / IDE
 .DS_Store

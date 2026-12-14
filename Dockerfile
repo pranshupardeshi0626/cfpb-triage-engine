@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir \
     numpy==2.4.4 \
     joblib==1.5.3 \
     pyyaml==6.0.3 \
-    python-dotenv==1.1.0
+    python-dotenv==1.2.2
 
 COPY src/ /app/src/
 COPY configs/ /app/configs/

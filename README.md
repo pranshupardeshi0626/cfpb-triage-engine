@@ -40,38 +40,50 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full module map and ret
   - **Test (`2026-07-01` to `2026-07-31`, latest `07-29`)**: **9,213** deduplicated narratives
 - **Anti-leakage & deduplication**: Strips `Company`, `Company public response`, `Company response to consumer`, `Timely response?`, and `Date sent to company`; chronologically deduplicates IDs and normalized cleaned narratives (`-8,727` template duplicates removed).
 - **Dataset limits**: U.S.-only, English-only, and not a statistical sample of all consumers (~1.5%–3.5% opt-in narrative rate). Never use predictions to judge complaint validity or whether fraud occurred ([docs/MODEL_CARD.md](docs/MODEL_CARD.md)).
+- **Data licensing & redistribution**: CFPB complaint exports are U.S. government public-domain data (`https://www.consumerfinance.gov/data-research/consumer-complaints/`) and are **not** redistributed in this repository (see [LICENSE](LICENSE)). Use `make download-data` to fetch official exports locally.
 
 ---
 
-## 4. How to Run
+## 4. How to Run (Python 3.13)
+
+> **Environment alignment**: Tested on **Python 3.13** (`3.13.5` locally, `python:3.13-slim` in [Dockerfile](Dockerfile), and `3.13` in [CI](.github/workflows/ci.yml)).
 
 ```bash
-# 1. Configure environment (point RAW_DATA_DIR to your CFPB CSV/ZIP folder)
+# 1. Configure environment & download official CFPB exports
 cp .env.example .env
 make setup
+make download-data
 
 # 2. Prepare & strictly validate time-based splits
 make data
 
-# 3. Train baselines (Majority + TF-IDF & Balanced LogReg) & random-split ablation
+# 3. Train baselines, calibrate, or build serving bundle + model_manifest.json
 make train-baseline
+make calibrate
+make train-serving-model
 
-# 4. Run Phase 4 calibration, review-queue threshold tuning, & 50-mistake export
-PYTHONPATH=src python scripts/analyze_val_phase4.py --config configs/config.yaml
-
-# 5. Evaluate ONCE on the locked test split (requires explicit guard flag)
+# 4. Evaluate ONCE on the locked test split (requires explicit guard flag)
 make eval-test
 
-# 6. Run drift check, latency benchmark, FastAPI server, lint, and tests
-PYTHONPATH=src python scripts/check_drift.py --config configs/config.yaml
-PYTHONPATH=src python scripts/benchmark_latency.py --config configs/config.yaml --n-samples 500
+# 5. Run drift check, latency benchmark, servers, lint, and tests
+make drift
+make benchmark
 make serve
 make ui
 make lint
 make test
 ```
 
-*(Optional GPU/CPU transformer comparison: `make train-transformer`.)*
+*(Optional GPU/CPU transformer comparison: `make train-transformer`. Run `make help` to see all targets including `docker-build` and `docker-run`.)*
+
+### Model Distribution (Train Locally or Download Prebuilt Release)
+- **Train locally**: Run `make train-serving-model` after `make data` to write `models/baseline_tfidf_logreg.joblib`, `models/temperature_scaler.json`, and `models/model_manifest.json` (git SHA, data hash, Python/scikit-learn versions, validation metrics, threshold, and temperature).
+- **Prebuilt GitHub Release (optional)**: If a release archive (e.g., `cfpb-triage-models-v0.1.0.tar.gz`) is published on GitHub Releases, download and extract it into `models/` before running `make serve` or `make docker-build`:
+  ```bash
+  mkdir -p models
+  curl -L -o models-bundle.tar.gz https://github.com/pranshupardeshi0626/cfpb-triage-engine/releases/latest/download/cfpb-triage-models.tar.gz
+  tar -xzf models-bundle.tar.gz -C models/
+  ```
 
 ---
 
@@ -80,35 +92,41 @@ make test
 ### Model Comparison on Validation (`June 2026`, `n = 15,114`)
 *(Produced by `scripts/train_baseline.py` [run `1ad83ac568194d4a821148d18adf55ba`] and `scripts/train_transformer.py` [run `b2e289359fb14c82baf3c9af040dad4b`])*
 
+<!-- BEGIN AUTO-GENERATED: MODEL_COMPARISON -->
 | Model | Accuracy | Macro-F1 | Weighted-F1 | Train Time | Latency (p50 / p95) | Est. Cost / 1k |
 |---|---:|---:|---:|---:|---:|---:|
 | Majority Class (`DummyClassifier`) | 0.2523 | 0.0366 | 0.1016 | 0.88 s | — | \$0.00 |
-| **TF-IDF (1–2g) + LogReg (`balanced`)** | **0.8136** | **0.7377** | **0.8174** | **394.14 s** | **1.26 ms / 2.82 ms** | **~\$0.00002** |
-| Transformer (`TinyBERT_General_4L_312D`, CPU subset `2,558` rows) | 0.4052 | 0.1554 | 0.3175 | 611.89 s | 30.29 ms / 42.98 ms | ~\$0.00042 |
+| **TF-IDF (1–2g) + LogReg (`balanced`)** | **0.8135** | **0.7377** | **0.8174** | **394.14 s** | **1.26 ms / 2.82 ms** | **\$0.00002** |
+| Transformer (`TinyBERT_General_4L_312D`, CPU subset `2,558` rows) | 0.4052 | 0.1554 | 0.3175 | 611.89 s | 30.29 ms / 42.98 ms | \$0.00042 |
+<!-- END AUTO-GENERATED: MODEL_COMPARISON -->
 
 ### Final Locked Test Evaluation (`July 2026`, `n = 9,213`)
 *(Produced once by `scripts/evaluate_test.py --confirm-final-test`, logged in `reports/test_eval_audit.log`)*
 
+<!-- BEGIN AUTO-GENERATED: TEST_SUMMARY -->
 | Metric | Validation (Jun 2026) | Locked Test (Jul 2026) | Delta |
 |---|---:|---:|---:|
-| **Accuracy** | 0.8136 | **0.8149** | +0.0014 |
-| **Macro-F1** | 0.7377 | **0.7496** | +0.0119 |
-| **Weighted-F1** | 0.8174 | **0.8176** | +0.0002 |
+| **Accuracy** | 0.8128 | **0.8149** | +0.0014 |
+| **Macro-F1** | 0.7369 | **0.7496** | +0.0119 |
+| **Weighted-F1** | 0.8167 | **0.8176** | +0.0002 |
 | **Calibrated ECE** ($T=0.7226$) | 0.0336 | **0.0320** | -0.0016 |
 | **Auto-Routed Coverage** ($\ge 0.70$) | 72.96% | **73.32%** (6,755 / 9,213) | +0.36 pp |
 | **Human Review Share** ($< 0.70$) | 27.04% | **26.68%** (2,458 / 9,213) | -0.36 pp |
 | **Auto-Routed Accuracy** | 90.57% | **90.33%** | -0.24 pp |
 | **Auto-Routed Macro-F1** | 0.8459 | **0.8538** | +0.0079 |
+<!-- END AUTO-GENERATED: TEST_SUMMARY -->
 
 ### End-to-End Serving Latency (`n = 500` Validation Complaints)
-*(Produced by `scripts/benchmark_latency.py`)*
+<!-- BEGIN AUTO-GENERATED: LATENCY_SUMMARY -->
+*(Produced by `scripts/benchmark_latency.py` on `n = 500` validation complaints)*
 - **`ComplaintPredictor.predict()`**: **2.02 ms** median, **4.32 ms** p95 (**448.5 req/s**)
 - **FastAPI `POST /predict` (`TestClient`)**: **12.60 ms** median, **20.89 ms** p95 (**75.1 req/s**)
+<!-- END AUTO-GENERATED: LATENCY_SUMMARY -->
 
 ---
 
 ## 6. Key Ablations
-1. **Time-Based Split vs. Random Split** (`scripts/train_baseline.py`): Evaluating TF-IDF + LogReg on a random split of the March–June pool inflated Macro-F1 from **0.7377** to **0.7532** (**+1.55 points**) and Accuracy from **0.8136** to **0.8224**, proving random splits leak temporal product-mix and wording trends.
+1. **Time-Based Split vs. Random Split** (`scripts/train_baseline.py`): Evaluating TF-IDF + LogReg on a random split of the March–June pool inflated Macro-F1 from **0.7377** to **0.7532** (**+1.55 points**) and Accuracy from **0.8135** to **0.8224**, proving random splits leak temporal product-mix and wording trends.
 2. **Temperature Scaling Calibration** (`scripts/analyze_val_phase4.py`): 5-fold OOF Temperature Scaling ($T=0.7226$) reduced Validation ECE by **66%** (`0.0998 -> 0.0336`) and NLL (`0.6586 -> 0.6112`) without changing argmax accuracy.
 3. **Confidence Threshold Trade-Off** (`reports/phase4_coverage_vs_accuracy.csv`): Raising the auto-route threshold from `0.50` (`88.23%` coverage / `86.16%` accuracy) to **`0.70`** (`72.96%` coverage / **`90.57%` accuracy**) suppresses low-confidence mistakes cleanly.
 4. **Drift Monitoring (`scripts/check_drift.py`)**: Comparing June Validation vs. July Test shows low drift (`predicted_class_psi = 0.0042`, `text_length_psi = 0.0019`, `OOV = 0.79%`, `review_rate = 26.68% vs 27.07%`, `retrain_alert = False`).

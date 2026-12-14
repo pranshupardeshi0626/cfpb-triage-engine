@@ -1,0 +1,35 @@
+{
+  "data_hash": "e85aa0ada6f3",
+  "temperature": 0.7269,
+  "fold_temperatures": [
+    0.7267,
+    0.7278,
+    0.7291,
+    0.7238,
+    0.7272
+  ],
+  "uncalibrated": {
+    "ece": 0.097558,
+    "nll": 0.657988,
+    "brier": 0.297431
+  },
+  "calibrated_oof": {
+    "ece": 0.03197,
+    "nll": 0.61233,
+    "brier": 0.280845
+  },
+  "review_queue": {
+    "threshold": 0.7,
+    "auto_handled_count": 11030.0,
+    "human_review_count": 4070.0,
+    "auto_coverage": 0.7305,
+    "human_review_share": 0.2695,
+    "auto_accuracy": 0.9041,
+    "auto_macro_f1": 0.8435
+  },
+  "fraud_issue_subset": {
+    "count": 677,
+    "accuracy": 0.7282,
+    "sent_to_human_review_share": 0.3811
+  }
+}

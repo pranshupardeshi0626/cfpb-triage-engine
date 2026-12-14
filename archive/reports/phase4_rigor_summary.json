@@ -1,0 +1,166 @@
+{
+  "data_hash": "073e4509dd1b",
+  "calibration_comparison": [
+    {
+      "method": "Uncalibrated",
+      "accuracy": 0.8136,
+      "ece": 0.099836,
+      "ece_95_ci_low": 0.0946,
+      "ece_95_ci_high": 0.1058,
+      "nll": 0.658555,
+      "brier": 0.297273,
+      "mean_confidence": 0.7137
+    },
+    {
+      "method": "Temperature Scaling (1-param)",
+      "accuracy": 0.8136,
+      "ece": 0.033605,
+      "ece_95_ci_low": 0.0281,
+      "ece_95_ci_high": 0.0393,
+      "nll": 0.611249,
+      "brier": 0.28004,
+      "mean_confidence": 0.8097
+    },
+    {
+      "method": "Vector Scaling (Per-Class, 22-param)",
+      "accuracy": 0.8243,
+      "ece": 0.018045,
+      "ece_95_ci_low": 0.0145,
+      "ece_95_ci_high": 0.0242,
+      "nll": 0.560274,
+      "brier": 0.259236,
+      "mean_confidence": 0.8232
+    },
+    {
+      "method": "Isotonic Calibration (OvR)",
+      "accuracy": 0.8243,
+      "ece": 0.014137,
+      "ece_95_ci_low": 0.0104,
+      "ece_95_ci_high": 0.02,
+      "nll": 0.590689,
+      "brier": 0.261126,
+      "mean_confidence": 0.8173
+    }
+  ],
+  "cost_config": {
+    "cost_per_human_review_usd": 3.0,
+    "cost_per_misrouted_complaint_usd": 10.0,
+    "configured_threshold": 0.7,
+    "cost_optimal_threshold": 0.65,
+    "note": "Assumed operational unit costs for sensitivity analysis, not accounting figures."
+  },
+  "cost_curve": [
+    {
+      "threshold": 0.3,
+      "auto_coverage": 0.98,
+      "human_review_count": 303,
+      "auto_misrouted_count": 2609,
+      "expected_cost_per_complaint_usd": 1.7864,
+      "expected_cost_per_1k_usd": 1786.36
+    },
+    {
+      "threshold": 0.35,
+      "auto_coverage": 0.9626,
+      "human_review_count": 565,
+      "auto_misrouted_count": 2454,
+      "expected_cost_per_complaint_usd": 1.7358,
+      "expected_cost_per_1k_usd": 1735.81
+    },
+    {
+      "threshold": 0.4,
+      "auto_coverage": 0.9402,
+      "human_review_count": 904,
+      "auto_misrouted_count": 2276,
+      "expected_cost_per_complaint_usd": 1.6853,
+      "expected_cost_per_1k_usd": 1685.32
+    },
+    {
+      "threshold": 0.45,
+      "auto_coverage": 0.9127,
+      "human_review_count": 1320,
+      "auto_misrouted_count": 2067,
+      "expected_cost_per_complaint_usd": 1.6296,
+      "expected_cost_per_1k_usd": 1629.61
+    },
+    {
+      "threshold": 0.5,
+      "auto_coverage": 0.8823,
+      "human_review_count": 1779,
+      "auto_misrouted_count": 1846,
+      "expected_cost_per_complaint_usd": 1.5745,
+      "expected_cost_per_1k_usd": 1574.5
+    },
+    {
+      "threshold": 0.55,
+      "auto_coverage": 0.8476,
+      "human_review_count": 2304,
+      "auto_misrouted_count": 1630,
+      "expected_cost_per_complaint_usd": 1.5358,
+      "expected_cost_per_1k_usd": 1535.79
+    },
+    {
+      "threshold": 0.6,
+      "auto_coverage": 0.8084,
+      "human_review_count": 2896,
+      "auto_misrouted_count": 1411,
+      "expected_cost_per_complaint_usd": 1.5084,
+      "expected_cost_per_1k_usd": 1508.4
+    },
+    {
+      "threshold": 0.65,
+      "auto_coverage": 0.7702,
+      "human_review_count": 3473,
+      "auto_misrouted_count": 1221,
+      "expected_cost_per_complaint_usd": 1.4972,
+      "expected_cost_per_1k_usd": 1497.22
+    },
+    {
+      "threshold": 0.7,
+      "auto_coverage": 0.7296,
+      "human_review_count": 4087,
+      "auto_misrouted_count": 1040,
+      "expected_cost_per_complaint_usd": 1.4993,
+      "expected_cost_per_1k_usd": 1499.34
+    },
+    {
+      "threshold": 0.75,
+      "auto_coverage": 0.686,
+      "human_review_count": 4746,
+      "auto_misrouted_count": 875,
+      "expected_cost_per_complaint_usd": 1.521,
+      "expected_cost_per_1k_usd": 1520.97
+    },
+    {
+      "threshold": 0.8,
+      "auto_coverage": 0.6369,
+      "human_review_count": 5488,
+      "auto_misrouted_count": 744,
+      "expected_cost_per_complaint_usd": 1.5816,
+      "expected_cost_per_1k_usd": 1581.58
+    },
+    {
+      "threshold": 0.85,
+      "auto_coverage": 0.5791,
+      "human_review_count": 6361,
+      "auto_misrouted_count": 573,
+      "expected_cost_per_complaint_usd": 1.6417,
+      "expected_cost_per_1k_usd": 1641.72
+    },
+    {
+      "threshold": 0.9,
+      "auto_coverage": 0.4994,
+      "human_review_count": 7566,
+      "auto_misrouted_count": 411,
+      "expected_cost_per_complaint_usd": 1.7737,
+      "expected_cost_per_1k_usd": 1773.72
+    },
+    {
+      "threshold": 0.95,
+      "auto_coverage": 0.3865,
+      "human_review_count": 9272,
+      "auto_misrouted_count": 221,
+      "expected_cost_per_complaint_usd": 1.9866,
+      "expected_cost_per_1k_usd": 1986.63
+    }
+  ]
+}
