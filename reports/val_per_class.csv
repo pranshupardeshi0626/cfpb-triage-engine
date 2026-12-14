@@ -1,0 +1,12 @@
+product,precision,recall,f1,support
+Debt collection,0.9252,0.8363,0.8785,3799
+Checking or savings account,0.8186,0.7881,0.8031,3265
+Credit card,0.859,0.8263,0.8424,2810
+"Money transfer, virtual currency, or money service",0.6381,0.7568,0.6924,1328
+Mortgage,0.9274,0.9427,0.9349,1151
+Vehicle loan or lease,0.8358,0.8548,0.8452,792
+"Payday loan, title loan, personal loan, or advance loan",0.5982,0.7256,0.6557,634
+Student loan,0.9441,0.8802,0.9111,576
+Credit reporting or other personal consumer reports,0.4738,0.8084,0.5975,381
+Prepaid card,0.4926,0.4525,0.4717,221
+Debt or credit management,0.5566,0.4126,0.4739,143
