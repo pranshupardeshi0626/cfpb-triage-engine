@@ -4,6 +4,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from app.api import app
+from fastapi.testclient import TestClient
 from src.calibrate import softmax
 from src.data import clean_complaints, clean_text, load_config, split_by_date, validate_splits
 from src.predict import load_serving_bundle, predict
@@ -108,3 +110,20 @@ def test_parity_with_saved_baseline_if_artifacts_exist() -> None:
         assert out["predicted_product"] == row_before.predicted_product
         assert abs(out["confidence"] - float(row_before.confidence)) < 1e-3
         assert out["needs_review"] == bool(row_before.needs_review)
+
+
+def test_api_health_and_predict() -> None:
+    """Verify FastAPI /health works and /predict returns expected fields when model exists."""
+    client = TestClient(app)
+    health_resp = client.get("/health")
+    assert health_resp.status_code == 200
+    assert "status" in health_resp.json()
+    if not Path("models/baseline_tfidf_logreg.joblib").exists():
+        return
+    pred_resp = client.post(
+        "/predict",
+        json={"text": "Debt collector harassed me about an unpaid bill from last year."},
+    )
+    assert pred_resp.status_code == 200
+    body = pred_resp.json()
+    assert "predicted_product" in body and "needs_review" in body
