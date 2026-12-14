@@ -31,9 +31,9 @@ flowchart LR
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | Majority Baseline (`val`, n=15,100) | 0.2516 | 0.0365 | — | — | — |
 | TF-IDF + LogReg (`val`, n=15,100) | 0.8128 | 0.7369 | 0.0320 (uncal 0.0976) | 73.05% | 90.41% |
-| TF-IDF + LogReg (`test`, n=9,210) | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
+| TF-IDF + LogReg (`test`, n=9,210) | 0.8156 | 0.7502 | 0.0341 | 73.02% | 90.33% |
 
-> Generated plots from validation: [Validation Confusion Matrix](reports/val_confusion_matrix.png), [Reliability Curve](reports/reliability_curve.png), and [Coverage vs Accuracy](reports/coverage_vs_accuracy.png). Predicted-class PSI between June validation and July test inputs is **0.0038** (`stable`, labels untouched).
+> Generated plots: [Validation Confusion Matrix](reports/val_confusion_matrix.png), [Test Confusion Matrix](reports/test_confusion_matrix.png), [Reliability Curve](reports/reliability_curve.png), and [Coverage vs Accuracy](reports/coverage_vs_accuracy.png). Test run audit log: [reports/test_eval_audit.log](reports/test_eval_audit.log). Predicted-class PSI between June validation and July test inputs is **0.0038** (`stable`, labels untouched).
 
 ## Key Design Decisions
 

@@ -1,2 +1,3 @@
 2026-12-07T15:41:46.335220+00:00 | git=nogit | data_hash=073e4509dd1b | status=STARTED
 2026-12-07T15:41:52.641693+00:00 | git=nogit | data_hash=073e4509dd1b | status=COMPLETED | acc=0.8149 | macro_f1=0.7496
+2026-12-14T09:20:07.559269+00:00 | commit=0aa8be1 | reason=Final evaluation on rebuilt fresher-version pipeline | acc=0.815635 | macro_f1=0.750199 | ece=0.034107
