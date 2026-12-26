@@ -28,6 +28,9 @@ data/processed/*
 *.csv
 *.zip
 *.parquet
+*.duckdb
+*.duckdb.wal
+data/schema_context.md
 *.pkl
 *.joblib
 *.pt

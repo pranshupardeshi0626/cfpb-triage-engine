@@ -1,1 +1,1 @@
-"""Compliance-safe agentic triage layer powered by DuckDB and AWS Bedrock."""
+"""DuckDB analytics agent for the CFPB triage project (AWS Bedrock)."""

@@ -11,7 +11,9 @@ __pycache__
 .env
 .env.*
 archive
-data
+data/raw
+data/interim
+data/processed
 mlruns
 mlartifacts
 mlflow.db

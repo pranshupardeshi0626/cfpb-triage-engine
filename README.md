@@ -68,3 +68,35 @@ streamlit run app/streamlit_app.py
 ```
 
 Legacy exploratory scripts from the initial repository remain untouched in `archive/` and are not imported anywhere in the active package. See [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md) for concise interview Q&A.
+
+## Analytics Agent (DuckDB + Optional AWS Bedrock)
+
+An isolated read-only DuckDB analytics layer (`agent/`) lets analysts query complaint metadata and inspect sample narratives via terminal CLI (`python -m agent.cli`), FastAPI (`POST /escalate`), or the **Ask the data** tab in Streamlit (`app/streamlit_app.py`).
+
+### Raw vs. Clean Rule
+- **`complaints_raw` (3,813,148 rows):** Metadata-only view over all 6 monthly CFPB exports (no narrative text). Source of truth for **all** counts, trends, company/state rankings, and untimely-response rates (~91.31% Credit reporting, `2.28%` opt-in `has_narrative`).
+- **`complaints_clean` (78,250 rows) & `complaints_enriched` (78,250 rows):** Only opt-in cleaned narratives tagged by chronological split (`53,939` train / `15,100` val / `9,210` test / `1` outside_window). Used strictly for narrative sampling/NLP context—**never** for total complaint counts.
+
+### Setup & Build
+```bash
+cp .env.example .env                  # keep LLM_BACKEND=off by default, or set bedrock + model/region
+python scripts/build_db.py            # builds data/cfpb.duckdb and data/schema_context.md (~1.4k tokens)
+python -m agent.cli                   # interactive CLI (prepared SQL when off, Bedrock chat when bedrock)
+```
+
+### Example Questions
+1. *"What are the top companies by complaint volume in July?"*
+2. *"What is the untimely-response rate by product?"*
+3. *"Show the monthly complaint trend for Debt collection."*
+4. *"Show sample Prepaid card narratives from June."*
+5. *"Classify this text: a debt collector keeps calling about a bill I paid."*
+
+## Deployment, Cost, and Teardown
+
+- **What runs:** Deterministic FastAPI classifier (`:8000` with `/health`, `/predict`, `/escalate`), Streamlit UI (`:8501` with **Classify Complaint** and **Ask the data** tabs), and local read-only `data/cfpb.duckdb` (`run_sql` capped at 50 rows, 200 chars/cell, 8,000 chars total, 30s timeout, `enable_external_access=False`).
+- **What costs money:** Only AWS Bedrock `bedrock:InvokeModel` calls when `LLM_BACKEND=bedrock` (plus optional S3 storage if you host `cfpb.duckdb` via `CFPB_DB_S3_URI`). Everything else—TF-IDF inference, DuckDB queries, and `LLM_BACKEND=off` prepared queries—runs locally at zero API cost, guarded by a per-session cap (10 questions) and a 20 questions/hour limit.
+- **Switch to zero-cost mode:** Set `LLM_BACKEND=off` in `.env` or container environment variables to disable all `boto3` / Bedrock calls while keeping all prepared DuckDB queries and deterministic triage active.
+- **IAM & Container:** Attach the least-privilege policy in [docs/IAM_BEDROCK_POLICY.md](docs/IAM_BEDROCK_POLICY.md). Docker ships code, models, and optionally prebuilt `data/cfpb.duckdb` (excluding `data/raw/` and `.env` via `.dockerignore`).
+- **Teardown:** Stop running containers (`docker stop ...`), delete any optional S3 `cfpb.duckdb` object, and detach/remove the Bedrock IAM role or policy if no longer needed.
+- **Demo GIF:** `<!-- TODO: Replace with recorded Streamlit Classify + Ask the data walkthrough GIF (e.g., docs/demo.gif) -->`
+
