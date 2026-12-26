@@ -39,3 +39,22 @@ model:
   class_weight: "balanced"
 
 review_threshold: 0.70
+
+agent:
+  parquet_sources:
+    - "data/processed/train.parquet"
+    - "data/processed/val.parquet"
+  max_steps: 5
+  temperature: 0.0
+  escalation_keywords:
+    - "litigation"
+    - "attorney"
+    - "lawyer"
+    - "lawsuit"
+    - "cfpb"
+    - "occ"
+    - "ftc"
+    - "identity theft"
+    - "fraud"
+    - "bankruptcy"
+    - "subpoena"
