@@ -29,7 +29,7 @@ TABLE_NOTES = {
 COLUMN_NOTES = {
     "has_narrative": "true when the consumer opted in to a narrative",
     "split": "chronological split used for modelling (train Mar-May, val Jun, test Jul)",
-    "text": "cleaned narrative; NEVER select in bulk, use the sample_narratives tool",
+    "text": "cleaned narrative; NEVER select it; only filter, e.g. WHERE text ILIKE '%escrow%'",
     "word_count": "words in cleaned narrative",
     "complaint_id": "join key between tables",
     "year_month": "YYYY-MM of date_received",
@@ -88,6 +88,28 @@ def profile_table(con: duckdb.DuckDBPyConnection, table: str, detailed: bool = T
     return "\n".join(lines)
 
 
+def data_warnings(con: duckdb.DuckDBPyConnection) -> str:
+    """Describe traps in the data that would lead a reader to a wrong conclusion."""
+    lines = [
+        "## Data warnings (mention them when relevant)",
+        "- Complaint counts are not adjusted for company size: more complaints does not by itself "
+        "mean worse service.",
+    ]
+    columns = {row[0] for row in con.execute("DESCRIBE complaints_raw").fetchall()}
+    if {"company_response", "year_month"} <= columns:
+        rows = con.execute(
+            "SELECT year_month, avg((company_response = 'In progress')::INT) AS share "
+            "FROM complaints_raw GROUP BY 1 HAVING share > 0.05 ORDER BY 1"
+        ).fetchall()
+        if rows:
+            months = ", ".join(f"{month} ({share:.0%} still in progress)" for month, share in rows)
+            lines.append(
+                f"- Incomplete months: {months}. Their response, timeliness and narrative figures "
+                "are not final, so do not report a change there as a real trend."
+            )
+    return "\n".join(lines)
+
+
 def build_context(
     db_path: str | Path,
     out_path: str | Path | None = None,
@@ -100,11 +122,11 @@ def build_context(
     owns_connection = con is None
     if con is None:
         con = duckdb.connect(str(db_path), read_only=True)
-    blocks = [
-        profile_table(con, "complaints_raw"),
-        profile_table(con, "complaints_clean"),
-        profile_table(con, "complaints_enriched", detailed=False),
-    ]
+    tables = {row[0] for row in con.execute("SHOW TABLES").fetchall()}
+    blocks = [profile_table(con, "complaints_raw"), profile_table(con, "complaints_clean")]
+    if "complaints_enriched" in tables:  # absent from the demo database
+        blocks.append(profile_table(con, "complaints_enriched", detailed=False))
+    blocks.append(data_warnings(con))
     if owns_connection:
         con.close()
     text = "## Data dictionary (auto-generated)\n\n" + "\n\n".join(blocks) + "\n"

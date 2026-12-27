@@ -1,25 +1,36 @@
-"""FastAPI inference service exposing /health, /predict, and /escalate endpoints."""
+"""FastAPI inference service for complaint triage and analytics."""
 
 import json
-from functools import lru_cache
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from agent.bedrock_agent import CfpbAgent, get_llm_backend
-from agent.tools import ToolError, check_regulatory_triggers, sanitize_text
-from botocore.exceptions import BotoCoreError, ClientError
+from agent.claude_agent import CfpbAgent, get_llm_backend
+from agent.tools import (
+    ToolError,
+    check_regulatory_triggers,
+    resolve_db_path,
+    sanitize_text,
+)
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from src.data import load_config
-from src.predict import load_serving_bundle, predict
 
-app = FastAPI(title="CFPB Complaint Triage API", version="1.2.0")
+from app import services
+
+app = FastAPI(title="CFPB Complaint Triage API", version="1.3.0")
 
 
 class PredictRequest(BaseModel):
     """Input payload containing a single complaint narrative."""
 
     text: str = Field(..., min_length=1, max_length=20000)
+
+
+class AnalyticsRequest(BaseModel):
+    """One of the prepared analytics questions."""
+
+    question: str = Field(..., min_length=1, max_length=300)
 
 
 class EscalationRequest(BaseModel):
@@ -32,7 +43,7 @@ class EscalationRequest(BaseModel):
 
 
 class EscalationResponse(BaseModel):
-    """Structured escalation response backed by DuckDB and optional Bedrock synthesis."""
+    """Structured escalation response backed by DuckDB and optional Claude synthesis."""
 
     backend: str
     escalation_required: bool
@@ -40,12 +51,6 @@ class EscalationResponse(BaseModel):
     regulatory_triggers: list[str]
     answer: str
     sql_executed: list[str]
-
-
-@lru_cache(maxsize=1)
-def get_bundle() -> dict[str, Any]:
-    """Load and cache the trained model, temperature scaler, and threshold once."""
-    return load_serving_bundle("configs/config.yaml")
 
 
 @app.get("/health")
@@ -58,11 +63,10 @@ def health() -> dict[str, Any]:
         json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     )
     model_ready = (models_dir / "baseline_tfidf_logreg.joblib").exists()
-    db_path = Path(config.get("cfpb_db_path", "data/cfpb.duckdb"))
     return {
         "status": "ok" if model_ready else "model_missing",
         "model_ready": model_ready,
-        "duckdb_ready": db_path.exists(),
+        "duckdb_ready": resolve_db_path().exists(),
         "llm_backend": get_llm_backend(),
         "git_commit": manifest.get("git_commit", "unknown"),
         "confidence_threshold": manifest.get("confidence_threshold", config["review_threshold"]),
@@ -73,16 +77,39 @@ def health() -> dict[str, Any]:
 def predict_complaint(payload: PredictRequest) -> dict[str, Any]:
     """Classify one complaint narrative and flag low-confidence or high-risk escalations."""
     try:
-        bundle = get_bundle()
+        return services.classify(payload.text)
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    config = load_config("configs/config.yaml")
-    keywords = config.get("agent", {}).get("escalation_keywords", [])
-    result = predict(payload.text, bundle=bundle)
-    triggers = check_regulatory_triggers(payload.text, keywords)
-    result["escalation_eligible"] = bool(result["needs_review"] or triggers)
-    result["regulatory_triggers"] = triggers
-    return result
+        raise HTTPException(status_code=503, detail="Model artifacts are missing.") from exc
+
+
+@app.get("/analytics/questions")
+def analytics_questions() -> list[str]:
+    """List the prepared analytics questions."""
+    return services.list_questions()
+
+
+@app.post("/analytics/query")
+def analytics_query(payload: AnalyticsRequest) -> dict[str, Any]:
+    """Run one prepared question without calling the LLM."""
+    if payload.question not in services.list_questions():
+        raise HTTPException(status_code=404, detail="Unknown prepared question.")
+    return _analytics(services.run_question, payload.question)
+
+
+@app.get("/analytics/overview")
+def analytics_overview(product: str | None = None) -> dict[str, Any]:
+    """Return dashboard aggregates, optionally for one product."""
+    if product is not None and product not in _analytics(services.list_products):
+        raise HTTPException(status_code=404, detail="Unknown product.")
+    return _analytics(services.overview, product)
+
+
+def _analytics(operation: Callable, *args: object) -> Any:
+    """Run an analytics operation, reporting an unavailable database as 503."""
+    try:
+        return operation(*args)
+    except (FileNotFoundError, ToolError) as exc:
+        raise HTTPException(status_code=503, detail="Analytics data is unavailable.") from exc
 
 
 @app.post("/escalate", response_model=EscalationResponse)
@@ -118,16 +145,9 @@ def escalate_complaint(payload: EscalationRequest) -> EscalationResponse:
                 f"Question: {payload.question or 'Summarize historical context for this product.'}\n"
                 f"Masked narrative excerpt: {scrubbed[:400]}"
             )
-            answer = agent.ask(prompt)
+            answer = agent.ask(prompt, use_cache=False)  # holds complaint text
             executed = list(agent.sql_log)
-    except (
-        BotoCoreError,
-        ClientError,
-        FileNotFoundError,
-        RuntimeError,
-        ToolError,
-        ValueError,
-    ) as exc:
+    except (FileNotFoundError, RuntimeError, ToolError, ValueError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     return EscalationResponse(

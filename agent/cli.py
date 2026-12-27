@@ -6,17 +6,20 @@ import argparse
 
 from dotenv import load_dotenv
 
-from agent.bedrock_agent import CfpbAgent
+from agent.claude_agent import CfpbAgent
 from agent.tools import PREPARED_QUESTIONS
 
 
 def _print_turn(agent: CfpbAgent, question: str) -> None:
     """Ask one question and print any SQL queries executed plus the answer."""
-    shown = len(agent.sql_log)
-    answer = agent.ask(question)
-    for query in agent.sql_log[shown:]:
+    follow_up = question.startswith("+")
+    result = agent.answer(question.removeprefix("+"), follow_up=follow_up)
+    for query in result.sqls:
         print(f"\n[SQL]\n{query}")
-    print(f"\nAgent: {answer}")
+    print(f"\nAgent ({result.source}): {result.answer}")
+    if result.source == "refreshed":
+        for table in result.tables:
+            print(table)
 
 
 def main() -> None:
@@ -50,6 +53,7 @@ def main() -> None:
                 print(f"\n[SQL]\n{sql}\n\n[Result]\n{result}")
         return
 
+    print("Start a line with + to follow up on the previous answer.")
     while True:
         try:
             question = input("\nYou: ").strip()

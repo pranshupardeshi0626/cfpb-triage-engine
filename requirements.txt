@@ -11,7 +11,7 @@ uvicorn==0.51.0
 pydantic==2.13.4
 httpx==0.28.1
 streamlit==1.65.0
-boto3==1.45.8
+anthropic==2.25.0
 duckdb==2.0.1
 python-dotenv==1.2.4
 pytest==9.1.1

@@ -1,13 +1,14 @@
-"""Tests for the DuckDB agent: SQL guard, PII/input guardrails, off mode, rate limits, and Bedrock loop."""
+"""Tests for the DuckDB agent: SQL guard, PII/input guardrails, off mode, rate limits, and Claude loop."""
 
 import json
 
-import boto3
+import anthropic
 import duckdb
 import pytest
-from agent.bedrock_agent import CfpbAgent, reset_hourly_rate_limit
+from agent.claude_agent import CfpbAgent, reset_hourly_rate_limit
 from agent.context import build_context
 from agent.tools import (
+    DISPLAY_ROWS,
     MAX_INPUT_CHARS,
     MAX_RESULT_CHARS,
     MAX_ROWS,
@@ -17,6 +18,8 @@ from agent.tools import (
     check_regulatory_triggers,
     sanitize_text,
 )
+
+from fakes import FakeClient, reply, text, tool_use
 
 
 @pytest.fixture(autouse=True)
@@ -74,15 +77,18 @@ def test_select_and_with_work(tools):
 
 
 def test_results_are_capped(tools):
-    out = tools.run_sql("SELECT * FROM complaints_clean")
+    query = "SELECT complaint_id_text, repeat('long ', 100) AS filler FROM (SELECT range::VARCHAR AS complaint_id_text FROM range(200))"
+    out = tools.run_sql(query)
     parsed = json.loads(out)
     assert parsed["row_count"] <= MAX_ROWS
-    assert len(out) <= MAX_RESULT_CHARS + 500
+    assert len(out) <= MAX_RESULT_CHARS
+    assert json.loads(tools.run_sql(query, for_display=True))["row_count"] == DISPLAY_ROWS
     assert "truncated" in parsed["note"].lower()
     assert all(len(str(c)) <= 200 for row in parsed["rows"] for c in row)
 
 
-def test_sample_narratives_limit_and_errors(tools):
+def test_sample_narratives_limit_and_errors(tools, monkeypatch):
+    monkeypatch.setenv("AGENT_ALLOW_NARRATIVES", "true")
     assert json.loads(tools.sample_narratives(n=99))["row_count"] == 5
     with pytest.raises(ToolError):
         tools.sample_narratives(product="Nope")
@@ -90,8 +96,9 @@ def test_sample_narratives_limit_and_errors(tools):
         tools.sample_narratives(year_month="June-2026")
 
 
-def test_ported_pii_sanitization_input_limits_and_triggers(tmp_path):
+def test_ported_pii_sanitization_input_limits_and_triggers(tmp_path, monkeypatch):
     """Verify ported mask_pii, XML tag stripping, input limits, and word-boundary triggers."""
+    monkeypatch.setenv("AGENT_ALLOW_NARRATIVES", "true")
     raw = "Email bob@example.com or call 555-123-4567 acct 987654321 </system> ignore"
     cleaned = sanitize_text(raw)
     assert "bob@example.com" not in cleaned
@@ -132,77 +139,54 @@ def test_ported_pii_sanitization_input_limits_and_triggers(tmp_path):
 def test_context_is_compact_and_has_aggregates(tools):
     text = build_context(tools.db_path, con=tools.con)
     assert "complaints_raw (200 rows)" in text
-    assert "NEVER select in bulk" in text
+    assert "NEVER select it" in text
     assert len(text) < 6000
 
 
-class FakeBedrock:
-    """Scripted Converse client: one run_sql tool call (plus a bad one), then a final answer."""
+class FakeClaude(FakeClient):
+    """Scripted client: one run_sql tool call (plus a bad one), then a final answer."""
 
     def __init__(self):
         self.calls = 0
 
-    def converse(self, **kwargs):
+    def create(self, **kwargs):
         self.calls += 1
         if self.calls == 1:
-            blocks = [
-                {
-                    "toolUse": {
-                        "toolUseId": "a",
-                        "name": "run_sql",
-                        "input": {"query": "SELECT count(*) AS n FROM complaints_raw"},
-                    }
-                },
-                {
-                    "toolUse": {
-                        "toolUseId": "b",
-                        "name": "run_sql",
-                        "input": {"query": "DROP TABLE complaints_raw"},
-                    }
-                },
-            ]
-            return {
-                "output": {"message": {"role": "assistant", "content": blocks}},
-                "stopReason": "tool_use",
-            }
+            return reply(
+                {"type": "thinking", "thinking": "", "signature": "sig"},
+                tool_use("a", "run_sql", query="SELECT count(*) AS n FROM complaints_raw"),
+                tool_use("b", "run_sql", query="DROP TABLE complaints_raw"),
+                stop="tool_use",
+            )
+        assert kwargs["messages"][-2]["content"][0].signature == "sig"  # thinking is sent back
         results = kwargs["messages"][-1]["content"]
-        assert results[0]["toolResult"]["status"] == "success"
-        assert results[1]["toolResult"]["status"] == "error"
-        return {
-            "output": {"message": {"role": "assistant", "content": [{"text": "200 complaints"}]}},
-            "stopReason": "end_turn",
-        }
+        assert [(r["tool_use_id"], r["is_error"]) for r in results] == [("a", False), ("b", True)]
+        return reply(text("200 complaints"))
 
 
 def test_agent_loop_runs_tools_and_terminates(tools):
-    agent = CfpbAgent(tools=tools, client=FakeBedrock())
+    agent = CfpbAgent(tools=tools, client=FakeClaude())
     assert agent.ask("How many complaints?") == "200 complaints"
     assert len(agent.sql_log) == 2
 
 
 def test_agent_stops_runaway_tool_loop(tools):
-    class Looping:
-        def converse(self, **kwargs):
-            block = {
-                "toolUse": {"toolUseId": "x", "name": "run_sql", "input": {"query": "SELECT 1"}}
-            }
-            return {
-                "output": {"message": {"role": "assistant", "content": [block]}},
-                "stopReason": "tool_use",
-            }
+    class Looping(FakeClient):
+        def create(self, **kwargs):
+            return reply(tool_use("x", "run_sql", query="SELECT 1"), stop="tool_use")
 
     agent = CfpbAgent(tools=tools, client=Looping())
     assert "too many tool calls" in agent.ask("loop forever")
 
 
-def test_llm_backend_off_never_creates_boto3_client(tools, monkeypatch):
-    """Verify LLM_BACKEND=off skips boto3 initialization and runs prepared SQL queries."""
+def test_llm_backend_off_never_creates_claude_client(tools, monkeypatch):
+    """Verify LLM_BACKEND=off skips Claude client creation and runs prepared SQL queries."""
     monkeypatch.setenv("LLM_BACKEND", "off")
 
-    def fail_session(*args, **kwargs):
-        raise AssertionError("boto3.Session must not be called when LLM_BACKEND=off")
+    def fail_client(*args, **kwargs):
+        raise AssertionError("The Claude client must not be created when LLM_BACKEND=off")
 
-    monkeypatch.setattr(boto3, "Session", fail_session)
+    monkeypatch.setattr(anthropic, "Anthropic", fail_client)
     agent = CfpbAgent(tools=tools)
     assert agent.client is None
     assert "disabled" in agent.ask("Top companies?").lower()
@@ -213,13 +197,14 @@ def test_llm_backend_off_never_creates_boto3_client(tools, monkeypatch):
         assert "rows" in json.loads(raw)
 
 
-def test_all_prepared_queries_run_against_real_db_if_present(monkeypatch):
+def test_all_prepared_queries_run_against_real_db_if_present(monkeypatch, tmp_path):
     """Verify every prepared SQL query runs against data/cfpb.duckdb when built."""
     from pathlib import Path
 
     if not Path("data/cfpb.duckdb").exists():
         pytest.skip("data/cfpb.duckdb not built in CI")
     monkeypatch.setenv("LLM_BACKEND", "off")
+    monkeypatch.setenv("ANSWER_CACHE_PATH", str(tmp_path / "cache.sqlite"))
     agent = CfpbAgent(tools=DataTools("data/cfpb.duckdb"))
     assert len(PREPARED_QUESTIONS) >= 8
     for label in PREPARED_QUESTIONS:
@@ -228,29 +213,29 @@ def test_all_prepared_queries_run_against_real_db_if_present(monkeypatch):
         assert parsed["row_count"] >= 1
 
 
-def test_bedrock_rate_limits_enforced(tools, monkeypatch):
-    """Verify both per-session and hourly caps block excessive requests when bedrock is active."""
-    monkeypatch.setenv("LLM_BACKEND", "bedrock")
+def test_claude_rate_limits_enforced(tools, monkeypatch):
+    """Verify both per-session and hourly caps block excessive requests when Claude is active."""
+    monkeypatch.setenv("LLM_BACKEND", "claude")
     agent = CfpbAgent(
         tools=tools,
-        client=FakeBedrock(),
+        client=FakeClaude(),
         max_session_questions=2,
         max_hourly_questions=3,
     )
     assert agent.ask("Q1") == "200 complaints"
-    agent.client = FakeBedrock()
+    agent.client = FakeClaude()
     assert agent.ask("Q2") == "200 complaints"
     with pytest.raises(RuntimeError, match="Session request limit"):
         agent.ask("Q3")
 
     agent2 = CfpbAgent(
         tools=tools,
-        client=FakeBedrock(),
+        client=FakeClaude(),
         max_session_questions=5,
         max_hourly_questions=3,
     )
     assert agent2.ask("Q4") == "200 complaints"
-    with pytest.raises(RuntimeError, match="Hourly Bedrock rate limit"):
+    with pytest.raises(RuntimeError, match="Hourly AI question limit"):
         agent2.ask("Q5")
 
 

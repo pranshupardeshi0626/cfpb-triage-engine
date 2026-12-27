@@ -1,0 +1,47 @@
+"""About page: method, measured quality, and limits."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import streamlit as st
+
+REPORT = Path("reports/test_metrics.json")
+
+
+def render() -> None:
+    """Render the about page."""
+    st.title("About this project")
+    st.markdown(
+        "This app helps route consumer complaints to the right team and shows patterns in "
+        "public data from the U.S. Consumer Financial Protection Bureau (CFPB). It is an "
+        "independent project and is not affiliated with the CFPB."
+    )
+    if REPORT.exists():
+        metrics = json.loads(REPORT.read_text(encoding="utf-8"))
+        _render_quality(metrics)
+    st.subheader("How it works")
+    st.markdown(
+        "- **Classifier:** a TF-IDF and logistic regression model trained on March to May 2026 "
+        "complaints, tuned on June and tested once on July.\n"
+        "- **Routing:** complaints below 70% confidence, or mentioning terms such as fraud or an "
+        "attorney, go to a person.\n"
+        "- **Dashboard:** DuckDB calculates every figure from 3.8 million complaint records."
+    )
+    st.subheader("Limits")
+    st.markdown(
+        "- Only about 2% of complaints include a written description, so the classifier learned "
+        "from a small, self-selected group.\n"
+        "- It is weaker on rare products such as prepaid cards and debt management.\n"
+        "- July and August 2026 responses are incomplete because many cases are still open.\n"
+        "- Results support routing only. They do not judge whether a complaint is valid."
+    )
+
+
+def _render_quality(metrics: dict) -> None:
+    st.subheader("Measured on unseen July 2026 complaints")
+    cards = st.columns(3)
+    cards[0].metric("Correct overall", f"{metrics['accuracy']:.0%}", border=True)
+    cards[1].metric("Routed automatically", f"{metrics['auto_coverage']:.0%}", border=True)
+    cards[2].metric("Correct when automatic", f"{metrics['auto_accuracy']:.0%}", border=True)

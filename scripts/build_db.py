@@ -9,8 +9,10 @@ plus a view, complaints_enriched, joining them so narratives can be sliced by co
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import duckdb
@@ -83,6 +85,25 @@ def build_clean(con: duckdb.DuckDBPyConnection, parquet: Path, splits: dict) -> 
     )
 
 
+def stamp_version(con: duckdb.DuckDBPyConnection) -> None:
+    """Record a new data version so saved answers from older data are not shown as current."""
+    con.execute("CREATE TABLE build_info (data_version VARCHAR, built_at TIMESTAMP)")
+    con.execute("INSERT INTO build_info VALUES (?, now()::TIMESTAMP)", [uuid.uuid4().hex])
+
+
+def report_product_changes(con: duckdb.DuckDBPyConnection, old_db: Path) -> None:
+    """Print product names that appeared or vanished; saved SQL may miss renamed ones."""
+    query = "SELECT DISTINCT product FROM complaints_raw WHERE product IS NOT NULL"
+    old = duckdb.connect(str(old_db), read_only=True)
+    try:
+        before = {row[0] for row in old.execute(query).fetchall()}
+    finally:
+        old.close()
+    after = {row[0] for row in con.execute(query).fetchall()}
+    print(f"new product names: {sorted(after - before) or 'none'}")
+    print(f"missing product names: {sorted(before - after) or 'none'}")
+
+
 def main() -> None:
     """Build the database, print sanity checks, and write the agent's data dictionary."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -97,8 +118,12 @@ def main() -> None:
     if not Path(CLEAN_PARQUET).exists():
         sys.exit(f"Missing {CLEAN_PARQUET}; run scripts/run_pipeline.py first")
 
-    Path(args.db).parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(args.db)
+    db_path = Path(args.db)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    # Build beside the live file and swap at the end, so a failed build leaves the old one intact.
+    building = db_path.with_name(db_path.name + ".building")
+    building.unlink(missing_ok=True)
+    con = duckdb.connect(str(building))
     start = time.time()
     build_raw(con, raw_dir)
     print(f"complaints_raw built in {time.time() - start:.0f}s")
@@ -110,7 +135,15 @@ def main() -> None:
         "SELECT count(*) FROM complaints_enriched WHERE company IS NULL"
     ).fetchone()[0]
     print(f"clean rows with no raw match: {orphans:,}")
+    stamp_version(con)
+    if db_path.exists():
+        report_product_changes(con, db_path)
     con.close()
+    try:
+        os.replace(building, db_path)
+    except PermissionError:
+        building.unlink(missing_ok=True)
+        sys.exit(f"{db_path} is in use. Stop Streamlit/the API, then run this again.")
 
     out = Path(args.db).with_name("schema_context.md")
     text = build_context(args.db, out)

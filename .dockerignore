@@ -14,6 +14,8 @@ archive
 data/raw
 data/interim
 data/processed
+data/answer_cache.sqlite*
+data/*.building
 mlruns
 mlartifacts
 mlflow.db

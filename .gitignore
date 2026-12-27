@@ -24,12 +24,14 @@ data/processed/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
-/models/
+/models/*
 *.csv
 *.zip
 *.parquet
 *.duckdb
 *.duckdb.wal
+*.duckdb.building
+data/answer_cache.sqlite*
 data/schema_context.md
 *.pkl
 *.joblib
@@ -60,3 +62,10 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Files the hosted app needs (public data, no complaint text)
+!data/cfpb_demo.duckdb
+!/models/baseline_tfidf_logreg.joblib
+!/models/temperature_scaler.json
+!/models/model_manifest.json
+.streamlit/secrets.toml
