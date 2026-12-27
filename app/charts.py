@@ -1,84 +1,116 @@
-"""Chart builders: one hue, thin bars, direct value labels, tooltips, and a table view."""
+"""Plotly charts: one color, direct value labels, clean tooltips, and a table view."""
 
 from __future__ import annotations
 
-import altair as alt
+from html import escape
+
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-_BLUE = {"light": "#257de0", "dark": "#338ced"}
-_INK = {"light": "#191919", "dark": "#efefef"}
-_MUTED = {"light": "#666666", "dark": "#9c9c9c"}
-_GRID = {"light": "#e7e7e7", "dark": "#303030"}
-BAR_HEIGHT = 14
-ROW_HEIGHT = 44
+from app.ui import BLUE, INK, LINE, MUTED, mode
+
+ROW_HEIGHT = 46
+MONTH_HEIGHT = 8 * ROW_HEIGHT
 
 
-def _mode() -> str:
-    return "dark" if st.context.theme.type == "dark" else "light"
-
-
-def _finish(chart: alt.LayerChart, mode: str) -> alt.LayerChart:
-    return chart.configure(
-        background="transparent",
-        view=alt.ViewConfig(stroke=None),
-        axis=alt.AxisConfig(
-            labelColor=_MUTED[mode], domainColor=_GRID[mode], labelFontSize=12, ticks=False
-        ),
+def _figure(bar: go.Bar, height: int, bottom: int = 0) -> go.Figure:
+    m = mode()
+    figure = go.Figure(bar)
+    figure.update_traces(
+        marker={"color": BLUE[m], "cornerradius": 4},
+        textposition="outside",
+        textfont={"color": INK[m], "size": 12},
+        cliponaxis=False,
+        constraintext="none",  # otherwise Plotly shrinks labels to fit thin bars
+        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>",
     )
+    figure.update_layout(
+        height=height,
+        margin={"l": 0, "r": 0, "t": 8, "b": bottom},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Inter, system-ui, 'Segoe UI', sans-serif", "color": MUTED[m], "size": 12},
+        hoverlabel={
+            "bgcolor": "#0F172A",
+            "bordercolor": "#0F172A",
+            "font": {"color": "#F8FAFC", "size": 13},
+            "align": "left",
+        },
+        showlegend=False,
+        dragmode=False,
+    )
+    return figure
 
 
-def _with_label(chart: alt.Chart, value: str, fmt: str, suffix: str) -> alt.Chart:
-    return chart.transform_calculate(_label=f"format(datum['{value}'], '{fmt}') + '{suffix}'")
+def _tooltips(names: pd.Series, title: str, labels: list[str]) -> list[list[str]]:
+    return [
+        [escape(str(name)), f"{title}: {label}"] for name, label in zip(names, labels, strict=True)
+    ]
 
 
 def ranked_bars(
     df: pd.DataFrame, label: str, value: str, value_title: str, fmt: str = ",", suffix: str = ""
-) -> alt.LayerChart:
+) -> go.Figure:
     """Horizontal bars in the given order: name above each bar, value at its end.
 
-    Names sit above the bars so long ones stay readable on phones.
+    Names sit above the bars, so long ones never collide with the values or squeeze the plot.
     """
-    mode = _mode()
-    base = _with_label(alt.Chart(df), value, fmt, suffix).encode(
-        y=alt.Y(label, sort=None, title=None, axis=None),
-        tooltip=[alt.Tooltip(label, title="Name"), alt.Tooltip("_label:N", title=value_title)],
+    labels = [f"{number:{fmt}}{suffix}" for number in df[value]]
+    rows = list(range(len(df)))
+    figure = _figure(
+        go.Bar(
+            x=df[value],
+            y=rows,
+            orientation="h",
+            width=0.3,
+            text=labels,
+            customdata=_tooltips(df[label], value_title, labels),
+        ),
+        ROW_HEIGHT * len(df) + 12,
     )
-    length = alt.X(value, axis=None, scale=alt.Scale(domain=[0, float(df[value].max() or 1)]))
-    bars = base.mark_bar(color=_BLUE[mode], size=BAR_HEIGHT, cornerRadiusEnd=4, yOffset=9).encode(
-        x=length
-    )
-    values = base.mark_text(
-        color=_INK[mode], fontSize=12, align="left", dx=6, dy=9, clip=False
-    ).encode(x=length, text="_label:N")
-    names = base.mark_text(color=_MUTED[mode], fontSize=12, align="left", dy=-8, clip=False).encode(
-        x=alt.value(0), text=alt.Text(label)
-    )
-    chart = (bars + names + values).properties(
-        height=ROW_HEIGHT * len(df), padding={"left": 0, "right": 70, "top": 4, "bottom": 4}
-    )
-    return _finish(chart, mode)
+    for row, name in zip(rows, df[label], strict=True):
+        figure.add_annotation(
+            x=0,
+            y=row,
+            text=escape(str(name)),
+            showarrow=False,
+            xanchor="left",
+            yshift=17,
+            xshift=-2,
+            font={"color": MUTED[mode()], "size": 12},
+        )
+    largest = float(df[value].max() or 1)
+    figure.update_xaxes(visible=False, range=[0, largest * 1.2], fixedrange=True)
+    figure.update_yaxes(visible=False, range=[len(df) - 0.6, -0.75], fixedrange=True)
+    return figure
 
 
-def month_columns(df: pd.DataFrame, month: str, value: str, value_title: str) -> alt.LayerChart:
-    """Columns for monthly totals, labeled on the cap."""
-    mode = _mode()
-    data = df.assign(_month=pd.to_datetime(df[month]).dt.strftime("%b %Y"))
-    base = _with_label(alt.Chart(data), value, ",", "").encode(
-        x=alt.X("_month", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
-        y=alt.Y(value, title=None, axis=None),
-        tooltip=[alt.Tooltip("_month", title="Month"), alt.Tooltip("_label:N", title=value_title)],
+def month_columns(df: pd.DataFrame, month: str, value: str, value_title: str) -> go.Figure:
+    """Columns for monthly totals, with short labels on top and exact figures in the tooltip."""
+    months = pd.to_datetime(df[month]).dt.strftime("%b %Y")
+    short = [f"{n / 1000:,.0f}K" if n >= 10_000 else f"{n:,.0f}" for n in df[value]]
+    exact = [f"{number:,}" for number in df[value]]
+    figure = _figure(
+        go.Bar(
+            x=months,
+            y=df[value],
+            width=0.45,
+            text=short,
+            customdata=_tooltips(months, value_title, exact),
+        ),
+        MONTH_HEIGHT,
+        bottom=28,
     )
-    bars = base.mark_bar(color=_BLUE[mode], size=24, cornerRadiusEnd=4)
-    labels = base.mark_text(color=_INK[mode], fontSize=12, dy=-8).encode(text="_label:N")
-    chart = (bars + labels).properties(
-        height=8 * ROW_HEIGHT - 30, padding={"left": 0, "right": 0, "top": 18, "bottom": 4}
+    figure.update_xaxes(type="category", showgrid=False, linecolor=LINE[mode()], fixedrange=True)
+    figure.update_yaxes(
+        visible=False, range=[0, float(df[value].max() or 1) * 1.12], fixedrange=True
     )
-    return _finish(chart, mode)
+    return figure
 
 
-def show(chart: alt.LayerChart, table: pd.DataFrame, description: str) -> None:
-    """Render a chart with alt text and an equivalent table."""
-    st.altair_chart(chart, width="stretch", theme=None, alt=description)
+def show(figure: go.Figure, table: pd.DataFrame, key: str) -> None:
+    """Render a chart and an equivalent table."""
+    st.plotly_chart(figure, width="stretch", theme=None, key=key, config={"displayModeBar": False})
     with st.expander("View as table"):
         st.dataframe(table, width="stretch", hide_index=True)

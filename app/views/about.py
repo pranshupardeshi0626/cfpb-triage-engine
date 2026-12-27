@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import streamlit as st
 
-REPORT = Path("reports/test_metrics.json")
+from app import api_client
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _metrics() -> dict:
+    return api_client.model_metrics()
 
 
 def render() -> None:
@@ -18,16 +20,18 @@ def render() -> None:
         "public data from the U.S. Consumer Financial Protection Bureau (CFPB). It is an "
         "independent project and is not affiliated with the CFPB."
     )
-    if REPORT.exists():
-        metrics = json.loads(REPORT.read_text(encoding="utf-8"))
-        _render_quality(metrics)
+    try:
+        _render_quality(_metrics())
+    except api_client.ApiError as exc:
+        st.caption(f"Measured accuracy can't be shown: {exc}")
     st.subheader("How it works")
     st.markdown(
         "- **Classifier:** a TF-IDF and logistic regression model trained on March to May 2026 "
-        "complaints, tuned on June and tested once on July.\n"
+        "complaints, tuned on June and tested on July.\n"
         "- **Routing:** complaints below 70% confidence, or mentioning terms such as fraud or an "
         "attorney, go to a person.\n"
-        "- **Dashboard:** DuckDB calculates every figure from 3.8 million complaint records."
+        "- **Dashboard:** DuckDB calculates every figure from 3.8 million complaint records.\n"
+        "- **Design:** this app only displays results. A FastAPI service does all the work."
     )
     st.subheader("Limits")
     st.markdown(

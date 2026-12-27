@@ -16,9 +16,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from src.data import load_config
 
-from app import services
+from app import assistant, services
 
-app = FastAPI(title="CFPB Complaint Triage API", version="1.3.0")
+app = FastAPI(title="CFPB Complaint Triage API", version="1.4.0")
 
 
 class PredictRequest(BaseModel):
@@ -31,6 +31,22 @@ class AnalyticsRequest(BaseModel):
     """One of the prepared analytics questions."""
 
     question: str = Field(..., min_length=1, max_length=300)
+
+
+class AskRequest(BaseModel):
+    """A plain-English question for the AI assistant."""
+
+    session_id: str = Field(..., min_length=8, max_length=64)
+    question: str = Field(..., min_length=1, max_length=2000)
+    follow_up: bool = False
+    refresh: bool = False
+    suggest: bool = False
+
+
+class ExplainRequest(BaseModel):
+    """Ask for a description of the session's last result."""
+
+    session_id: str = Field(..., min_length=8, max_length=64)
 
 
 class EscalationRequest(BaseModel):
@@ -82,6 +98,21 @@ def predict_complaint(payload: PredictRequest) -> dict[str, Any]:
         raise HTTPException(status_code=503, detail="Model artifacts are missing.") from exc
 
 
+@app.get("/model/metrics")
+def model_metrics() -> dict[str, Any]:
+    """Return the classifier's results on the held-out test month."""
+    path = Path(load_config("configs/config.yaml")["paths"]["reports_dir"]) / "test_metrics.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="No measured results are available.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/analytics/products")
+def analytics_products() -> list[str]:
+    """List the financial products, largest first."""
+    return _analytics(services.list_products)
+
+
 @app.get("/analytics/questions")
 def analytics_questions() -> list[str]:
     """List the prepared analytics questions."""
@@ -110,6 +141,38 @@ def _analytics(operation: Callable, *args: object) -> Any:
         return operation(*args)
     except (FileNotFoundError, ToolError) as exc:
         raise HTTPException(status_code=503, detail="Analytics data is unavailable.") from exc
+
+
+@app.post("/ask")
+def ask_question(payload: AskRequest) -> dict[str, Any]:
+    """Answer a question about the data with the AI assistant."""
+    return _assistant(
+        assistant.ask,
+        payload.session_id,
+        payload.question,
+        payload.follow_up,
+        payload.refresh,
+        payload.suggest,
+    )
+
+
+@app.post("/ask/explain")
+def explain_answer(payload: ExplainRequest) -> dict[str, Any]:
+    """Describe the session's last result in words."""
+    result = _assistant(assistant.explain, payload.session_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Ask a question first.")
+    return result
+
+
+def _assistant(operation: Callable, *args: object) -> Any:
+    """Run an AI operation; its error messages are written to be shown to users."""
+    try:
+        return operation(*args)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail="Analytics data is unavailable.") from exc
+    except (RuntimeError, ToolError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/escalate", response_model=EscalationResponse)
@@ -147,7 +210,9 @@ def escalate_complaint(payload: EscalationRequest) -> EscalationResponse:
             )
             answer = agent.ask(prompt, use_cache=False)  # holds complaint text
             executed = list(agent.sql_log)
-    except (FileNotFoundError, RuntimeError, ToolError, ValueError) as exc:
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail="Analytics data is unavailable.") from exc
+    except (RuntimeError, ToolError, ValueError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     return EscalationResponse(

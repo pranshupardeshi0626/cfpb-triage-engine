@@ -77,14 +77,12 @@ flowchart LR
     CSV["CFPB exports<br/>3.8M complaints"] --> PIPE["Clean, deduplicate,<br/>split by date"]
     PIPE --> MODEL["TF-IDF + logistic regression<br/>+ calibration"]
     CSV --> DB[("DuckDB<br/>read-only")]
-    MODEL --> SVC["Shared service layer"]
-    DB --> SVC
-    SVC --> UI["Streamlit app"]
-    SVC --> API["FastAPI"]
-    DB --> GUARD["SQL guard<br/>aggregates only"]
-    GUARD <--> AGENT["Claude agent<br/>(optional)"]
-    AGENT --> UI
-    AGENT --> API
+    UI["Streamlit app"] -- "REST" --> API["FastAPI"]
+    API --> MODEL
+    API --> DB
+    API --> AGENT["Claude agent<br/>(optional)"]
+    AGENT <--> GUARD["SQL guard<br/>aggregates only"]
+    GUARD --> DB
 ```
 
 </details>
@@ -98,7 +96,7 @@ flowchart LR
 | **Explainable predictions** | TF-IDF with logistic regression shows how much each word contributed, and trains on a CPU. | [`src/model.py`](src/model.py) |
 | **Keeping records away from the AI** | A guard checks DuckDB's parsed query and execution plan, and blocks row-level results even when columns are renamed or hidden in subqueries. | [`agent/sql_guard.py`](agent/sql_guard.py) |
 | **Controlled AI costs** | Repeated questions come from a cache. When the data changes, saved SQL is rerun where that is safe. | [`agent/answer_cache.py`](agent/answer_cache.py) |
-| **One set of logic, two interfaces** | Streamlit and FastAPI share a service layer, so they return the same results. | [`app/services.py`](app/services.py) |
+| **Frontend and backend kept apart** | The Streamlit app gets everything through the REST API, and a test fails if it ever loads the model or the database itself. | [`app/api_client.py`](app/api_client.py) |
 | **Reliable changes** | More than 80 automated tests plus lint checks run on every update to `main`, with no API key needed. | [`tests/`](tests) |
 
 ## Run It Locally
@@ -112,7 +110,7 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-The app opens at `http://localhost:8501`. The demo database covers all 3.8 million complaints without complaint text or IDs.
+The app opens at `http://localhost:8501` and starts its FastAPI backend automatically. To use a backend you run yourself, set `API_BASE_URL`. The demo database covers all 3.8 million complaints without complaint text or IDs.
 
 ### API
 
@@ -131,6 +129,10 @@ Interactive documentation is at `http://localhost:8000/docs`.
 | `GET /analytics/overview` | Dashboard figures, optionally for one product |
 | `GET /analytics/questions` | List the prepared questions |
 | `POST /analytics/query` | Run a prepared question |
+| `GET /analytics/products` | List the financial products |
+| `POST /ask` | Ask the AI assistant a question |
+| `POST /ask/explain` | Describe the last result in words |
+| `GET /model/metrics` | Measured test results |
 | `GET /health` | Service status |
 
 <details>
@@ -224,7 +226,7 @@ Fields that would leak the outcome, such as the company's response, are excluded
 ```text
 src/        Data preparation, training, calibration, prediction
 agent/      Claude agent, SQL guard, answer cache
-app/        FastAPI service, Streamlit app, shared services
+app/        FastAPI backend and Streamlit frontend
 scripts/    Training pipeline, database builds, final evaluation
 tests/      Automated tests
 reports/    Metrics, confusion matrices, calibration plots

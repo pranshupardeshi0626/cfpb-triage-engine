@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
-from agent.tools import ToolError
 
-from app import charts, services
+from app import api_client, charts, ui
 
 COLUMN_NAMES = {
     "company": "Company",
@@ -30,7 +29,12 @@ COLUMN_NAMES = {
 
 @st.cache_data(ttl=3600, show_spinner="Loading figures...")
 def _run(question: str) -> dict:
-    return services.run_question(question)
+    return api_client.run_question(question)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _questions() -> list[str]:
+    return api_client.questions()
 
 
 def _value_column(columns: list[str]) -> str:
@@ -43,11 +47,11 @@ def render() -> None:
     """Render the prepared-question page."""
     st.title("Explore the data")
     st.caption("Pick a question to see the answer as a chart and a table.")
-    question = st.selectbox("Question", services.list_questions(), width=560)
     try:
+        question = st.selectbox("Question", _questions(), width=560)
         result = _run(question)
-    except (FileNotFoundError, ToolError):
-        st.error("The analytics data is not available right now.", icon=":material/error:")
+    except api_client.ApiError as exc:
+        ui.failure(exc)
         return
     df = pd.DataFrame(result["rows"], columns=result["columns"])
     if df.empty:
@@ -65,7 +69,7 @@ def render() -> None:
         else:
             fmt, suffix = (".2f", "%") if value.endswith("_pct") else (",", "")
             chart = charts.ranked_bars(df, label, value, value_name, fmt, suffix)
-        charts.show(chart, table, f"Bar chart answering: {question}")
+        charts.show(chart, table, key="chart_question")
     st.download_button(
         "Download CSV",
         table.to_csv(index=False).encode("utf-8"),

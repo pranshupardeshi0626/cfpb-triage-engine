@@ -1,4 +1,4 @@
-"""Triage and analytics operations shared by the FastAPI service and the Streamlit app."""
+"""Triage and analytics operations behind the FastAPI endpoints."""
 
 from __future__ import annotations
 

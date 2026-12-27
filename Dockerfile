@@ -4,6 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
     LLM_BACKEND=off \
+    API_BASE_URL=http://127.0.0.1:8000 \
     CFPB_DB_PATH=/app/data/cfpb.duckdb
 
 WORKDIR /app
@@ -22,7 +23,9 @@ RUN pip install --no-cache-dir \
     duckdb==2.0.1 \
     anthropic==2.25.0 \
     python-dotenv==1.2.4 \
-    streamlit==1.65.0
+    streamlit==1.65.0 \
+    plotly==5.24.0 \
+    httpx==0.28.1
 
 COPY src/ /app/src/
 COPY agent/ /app/agent/
@@ -30,6 +33,7 @@ COPY app/ /app/app/
 COPY configs/ /app/configs/
 COPY .streamlit/ /app/.streamlit/
 COPY models/ /app/models/
+COPY reports/test_metrics.json /app/reports/
 # data/raw, data/interim, data/processed are excluded by .dockerignore; ships cfpb.duckdb if prebuilt
 COPY data/ /app/data/
 

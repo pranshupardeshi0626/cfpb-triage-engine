@@ -6,21 +6,28 @@ toolbarMode = "minimal"
 gatherUsageStats = false
 
 [theme]
-font = "system-ui, -apple-system, 'Segoe UI', sans-serif"
-baseRadius = "8px"
+font = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+baseRadius = "10px"
 showWidgetBorder = true
-headingFontSizes = ["2rem", "1.5rem", "1.15rem"]
+headingFontSizes = ["1.75rem", "1.25rem", "1rem"]
+
+[theme.sidebar]
+primaryColor = "#3B82F6"
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+borderColor = "#1E293B"
 
 [theme.light]
-primaryColor = "#1b64be"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f6f9"
-textColor = "#191919"
-borderColor = "#e1e5ea"
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8FAFC"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
 
 [theme.dark]
-primaryColor = "#338ced"
-backgroundColor = "#191919"
-secondaryBackgroundColor = "#242424"
-textColor = "#efefef"
-borderColor = "#383838"
+primaryColor = "#3B82F6"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#131C31"
+textColor = "#E2E8F0"
+borderColor = "#24304A"

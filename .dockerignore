@@ -22,7 +22,8 @@ mlflow.db
 logs
 *.log
 tests
-reports
+reports/*
+!reports/test_metrics.json
 docs
 notebooks
 experiments
