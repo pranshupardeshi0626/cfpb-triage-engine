@@ -15,7 +15,7 @@ We swept thresholds from `0.30` to `0.95` on calibrated validation probabilities
 ## 5. What is data leakage and how did you avoid it?
 Leakage happens when test-time unavailable columns or future split statistics enter training:
 - We drop 5 post-routing company response columns (`Company`, `Company public response`, `Company response to consumer`, `Timely response?`, `Date sent to company`).
-- We fit TF-IDF strictly on March–May training rows, fit temperature and choose the threshold strictly on June validation rows, deduplicate exact narratives chronologically (`first` occurrence kept), and evaluate July test rows only once at the end.
+- We fit TF-IDF strictly on March–May training rows, fit temperature and choose the threshold strictly on June validation rows, deduplicate exact narratives chronologically (`first` occurrence kept), and never use July test rows for training or tuning. The July set was evaluated twice, on 7 December and again on 14 December 2026 after the pipeline was rebuilt; both runs are recorded in `reports/test_eval_audit.log`.
 
 ## 6. What would you do next if given a GPU and more time?
 I would fine-tune `distilbert-base-uncased` or `roberta-base` on **all 53,939 training narratives** (`max_length >= 256`, mixed precision, class-weighted loss) and promote it only if it beats TF-IDF + LogReg on June validation macro-F1 and auto-routed coverage within latency limits. Next after that is two-stage hierarchical routing: predicting both `Product` (11 classes) and fine-grained `Issue` sub-queues.
