@@ -10,7 +10,9 @@ import httpx
 
 DEFAULT_URL = "http://localhost:8000"
 TIMEOUT = httpx.Timeout(30.0, connect=3.0)
-AI_TIMEOUT = httpx.Timeout(300.0, connect=3.0)  # a question can take several AI calls
+# Seconds to connect, read, write, and wait for a free connection. A question can take several AI
+# calls. A plain tuple also works with the test client, which may use a different HTTP library.
+AI_TIMEOUT = (3.0, 300.0, 30.0, 30.0)
 
 
 _local_url: str | None = None  # set when this app starts the backend itself
