@@ -1,6 +1,6 @@
 # Architecture & Modeling Decisions (`DECISIONS.md`)
 
-This document explains *why* key engineering and modeling choices were made so every design choice can be defended clearly in technical interviews.
+This document explains *why* key engineering and modeling choices were made.
 
 ---
 
