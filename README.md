@@ -1,37 +1,76 @@
+<div align="center">
+
 # CFPB Complaint Triage Engine
 
+**Reads a consumer's financial complaint, sends it to the right team, and asks a person when it isn't sure.**
+
 [![CI](https://github.com/pranshupardeshi0626/cfpb-triage-engine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pranshupardeshi0626/cfpb-triage-engine/actions/workflows/ci.yml)
-![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-Financial companies receive large volumes of written complaints, and each one has to reach the right team. This project reads a complaint, predicts which of 11 financial products it concerns, and **sends it to a person when the model is not confident enough**. It also includes an analytics dashboard over 3.8 million public complaints and an optional AI assistant that answers questions about them.
+[Results](#results) · [Demo](#see-it-in-action) · [How It Works](#how-it-works) · [Run It](#run-it-locally) · [Limitations](#limitations)
 
-![Analytics dashboard](docs/images/overview.png)
+</div>
+
+---
+
+## The Problem
+
+US consumers filed **3.8 million** financial complaints with the Consumer Financial Protection Bureau (CFPB) between March and August 2026. Each one has to reach the right specialist team. Sorting them by hand is slow, while a model that guesses on every complaint sends too many to the wrong place.
+
+This project takes the middle path: **automate the clear cases and hand the uncertain ones to people.**
 
 ## Results
 
-Measured on 9,210 complaints from July 2026, a later month than any used for training or tuning:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/routing-dark.svg">
+  <img alt="Of 100 complaints, 66 are routed to the right team automatically, 27 are sent to a person, and 7 are routed to the wrong team." src="docs/images/routing-light.svg" width="100%">
+</picture>
 
-| | |
-| :--- | ---: |
-| Complaints routed automatically | **73%** |
-| Accuracy on those complaints | **90.3%** |
-| Accuracy if every complaint were routed automatically | 81.6% |
-| Macro-F1 across 11 products | 0.750 |
-| Calibration error (ECE) | 0.034 |
+| Accuracy when routed automatically | Complaints routed automatically | Accuracy with no human review | Product categories |
+| :---: | :---: | :---: | :---: |
+| **90.3%** | **73%** | 81.6% | 11 |
 
-The other 27% go to human review. For comparison, always guessing the most common product scores 25.2% on the June validation set, where the model scores 81.3%.
+Asking for help on the hardest 27% of complaints raises accuracy on the rest from 81.6% to 90.3%. These figures use the confidence threshold alone; the app also sends complaints with high-risk wording to a person, so fewer are fully automatic in practice.
 
-## What It Does
+## See It in Action
 
-- **Classifies** complaint text and shows its confidence, the closest alternatives, and the words that drove the prediction.
-- **Escalates** low-confidence predictions, and flags high-risk terms such as "identity theft" or "attorney" even when confidence is high.
-- **Analyzes** volumes, trends, companies, states, and late responses in an interactive dashboard.
-- **Answers plain-English questions** through an optional Claude-powered agent that writes SQL but can never retrieve individual complaint records.
+### Classify a complaint and see why
 
-![Complaint classification](docs/images/classify.png)
+The app shows the suggested product, how confident the model is, and the words that drove the decision. Here the model is 99% sure, but the mention of identity theft still sends the complaint to a person.
 
-## Architecture
+![Classifying a complaint about identity theft](docs/images/classify.png)
+
+### Explore 3.8 million complaints
+
+Filter by product to compare trends, issues, companies, states, and late responses.
+
+![Analytics dashboard](docs/images/overview.png)
+
+### Ask questions in plain English (optional)
+
+> *"Which 5 companies had the most complaints in July 2026?"*
+
+A Claude-powered agent writes the SQL, runs it, and explains the answer. It works from totals and averages, and **cannot retrieve individual complaint records**.
+
+## How It Works
+
+```mermaid
+flowchart LR
+    C["New complaint"] --> M["Classifier"]
+    M --> Q{"At least 70%<br/>confident?"}
+    Q -- "Yes" --> K{"High-risk<br/>words?"}
+    Q -- "No" --> H["Human review"]
+    K -- "No" --> A["Right team,<br/>automatically"]
+    K -- "Yes" --> H
+```
+
+<details>
+<summary><b>Full system architecture</b></summary>
 
 ```mermaid
 flowchart LR
@@ -48,29 +87,23 @@ flowchart LR
     AGENT --> API
 ```
 
-| Area | Tools |
-| :--- | :--- |
-| Machine learning | scikit-learn, pandas, NumPy |
-| Data | DuckDB, Parquet, SQLite (answer cache) |
-| Application | FastAPI, Streamlit, Altair |
-| AI agent | Claude API with tool use |
-| Quality | pytest (84 tests), Ruff, GitHub Actions, Docker |
+</details>
 
-## Engineering Decisions
+## Engineering Highlights
 
-**Split by date, not at random.** The model trains on March–May, is tuned on June, and is tested on July. A random split would let it learn from wording that only appears later, which overstates real-world accuracy.
-
-**Calibrated confidence.** A 0.70 routing threshold only means something if the confidence score is trustworthy. Temperature scaling cut calibration error on validation data from 0.098 to 0.032.
-
-**A simple model, on purpose.** TF-IDF with logistic regression trains on all 53,939 complaints on a CPU and explains each prediction word by word. A transformer is the natural next comparison, but needs a GPU to be tested fairly ([notes](experiments/transformer.md)).
-
-**The AI never sees raw records.** Prompt instructions alone are not a security control, so [`agent/sql_guard.py`](agent/sql_guard.py) inspects DuckDB's parsed query and execution plan. It rejects row-level results and any query that returns complaint text, even when a column is renamed or hidden in a subquery. The database is also read-only, with external file access disabled.
-
-**AI cost is controlled.** Repeated questions are answered from a local cache at no cost. When the data changes, saved SQL is rerun where that is safe instead of calling the AI again. Session and hourly limits cap usage, and the AI is off by default.
+| Challenge | Solution | Code |
+| :--- | :--- | :--- |
+| **Test results that hold up in real use** | Train on March–May, tune on June, test on July. A random split would let the model learn from the future. | [`src/data.py`](src/data.py) |
+| **Confidence scores you can act on** | Temperature scaling cut calibration error on validation data from 0.098 to 0.032, so the 70% threshold is meaningful. | [`src/calibrate.py`](src/calibrate.py) |
+| **Explainable predictions** | TF-IDF with logistic regression shows how much each word contributed, and trains on a CPU. | [`src/model.py`](src/model.py) |
+| **Keeping records away from the AI** | A guard checks DuckDB's parsed query and execution plan, and blocks row-level results even when columns are renamed or hidden in subqueries. | [`agent/sql_guard.py`](agent/sql_guard.py) |
+| **Controlled AI costs** | Repeated questions come from a cache. When the data changes, saved SQL is rerun where that is safe. | [`agent/answer_cache.py`](agent/answer_cache.py) |
+| **One set of logic, two interfaces** | Streamlit and FastAPI share a service layer, so they return the same results. | [`app/services.py`](app/services.py) |
+| **Reliable changes** | More than 80 automated tests plus lint checks run on every update to `main`, with no API key needed. | [`tests/`](tests) |
 
 ## Run It Locally
 
-The trained model and a 25 MB demo database are included, so no data download or API key is needed. Use Python 3.13.
+**No data download or API key needed.** The trained model and a 25 MB demo database are included. You only need Python 3.13.
 
 ```bash
 git clone https://github.com/pranshupardeshi0626/cfpb-triage-engine.git
@@ -82,6 +115,8 @@ streamlit run app/streamlit_app.py
 The app opens at `http://localhost:8501`. The demo database covers all 3.8 million complaints without complaint text or IDs.
 
 ### API
+
+The same features are available as a REST API:
 
 ```bash
 uvicorn app.api:app --port 8000
@@ -168,7 +203,7 @@ The source is the public CFPB Consumer Complaint Database, March–August 2026: 
 | Validation | June 2026 | 15,100 |
 | Test | July 2026 | 9,210 |
 
-Fields that would leak the outcome, such as the company's response, are excluded from the model.
+Fields that would leak the outcome, such as the company's response, are excluded from the model. On the validation set the model scores 81.3%, against 25.2% for always guessing the most common product. Macro-F1 on the test set is 0.750.
 
 ## Limitations
 
@@ -178,7 +213,11 @@ Fields that would leak the outcome, such as the company's response, are excluded
 - **AI answer quality has not been benchmarked.** The guardrails and tool loop are tested with a fake client, not scored on live answers.
 - **The API has no authentication** and is meant for local use.
 
-**Next steps:** fine-tune a transformer on the full training set, build an evaluation set for the AI assistant, and add issue-level routing within each product.
+## Roadmap
+
+- Fine-tune a transformer on the full training set and compare it fairly on a GPU ([notes](experiments/transformer.md))
+- Build an evaluation set for the AI assistant
+- Route by issue within each product, not only by product
 
 ## Project Structure
 
@@ -196,4 +235,4 @@ More detail: [test confusion matrix](reports/test_confusion_matrix.png) · [cali
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE). Complaint data is published by the [CFPB](https://www.consumerfinance.gov/data-research/consumer-complaints/); this project is not affiliated with it.
