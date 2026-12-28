@@ -13,18 +13,74 @@ from agent.tools import (
     sanitize_text,
 )
 from fastapi import FastAPI, HTTPException
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from src.data import load_config
 
 from app import assistant, services
 
-app = FastAPI(title="CFPB Complaint Triage API", version="1.4.0")
+DESCRIPTION = """
+Send a consumer's financial complaint and get back the team that should handle it, how sure the
+model is, and whether a person should check it.
+
+**Try it:** open `POST /predict` below, choose **Try it out**, then **Execute**.
+"""
+TAGS = [
+    {"name": "Triage", "description": "Sort a complaint and see why."},
+    {"name": "Data", "description": "Figures from 3.8 million public complaints."},
+    {"name": "AI assistant", "description": "Optional. Needs a Claude API key on the server."},
+    {"name": "Service", "description": "Status and measured accuracy."},
+]
+# Pinned, because the dark style below inverts this version's light one.
+SWAGGER = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14"
+DARK_DOCS = """<style>
+html { background: #0b1120; color-scheme: dark; }
+body { margin: 0; background: transparent; }
+#swagger-ui { filter: invert(.92) hue-rotate(180deg); }
+#swagger-ui .highlight-code { filter: invert(1) hue-rotate(180deg); }
+</style></head>"""
+
+app = FastAPI(
+    title="CFPB Complaint Triage API",
+    version="1.5.0",
+    description=DESCRIPTION,
+    openapi_tags=TAGS,
+    docs_url=None,
+)
+
+
+@app.get("/", include_in_schema=False)
+def home() -> RedirectResponse:
+    """Send visitors who open the bare address to the documentation."""
+    return RedirectResponse("/docs")
+
+
+@app.get("/docs", include_in_schema=False)
+def docs() -> HTMLResponse:
+    """Return the interactive documentation in the app's dark style."""
+    page = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title,
+        swagger_js_url=f"{SWAGGER}/swagger-ui-bundle.js",
+        swagger_css_url=f"{SWAGGER}/swagger-ui.css",
+        swagger_ui_parameters={"defaultModelsExpandDepth": -1},
+    )
+    return HTMLResponse(page.body.decode().replace("</head>", DARK_DOCS, 1))
 
 
 class PredictRequest(BaseModel):
     """Input payload containing a single complaint narrative."""
 
-    text: str = Field(..., min_length=1, max_length=20000)
+    text: str = Field(
+        ...,
+        min_length=1,
+        max_length=20000,
+        examples=[
+            "Someone opened a credit card in my name using identity theft and the bank ignored "
+            "my dispute."
+        ],
+    )
 
 
 class AnalyticsRequest(BaseModel):
@@ -69,7 +125,7 @@ class EscalationResponse(BaseModel):
     sql_executed: list[str]
 
 
-@app.get("/health")
+@app.get("/health", tags=["Service"])
 def health() -> dict[str, Any]:
     """Return service readiness, model manifest metadata, and DuckDB/LLM backend status."""
     config = load_config("configs/config.yaml")
@@ -89,7 +145,7 @@ def health() -> dict[str, Any]:
     }
 
 
-@app.post("/predict")
+@app.post("/predict", tags=["Triage"])
 def predict_complaint(payload: PredictRequest) -> dict[str, Any]:
     """Classify one complaint narrative and flag low-confidence or high-risk escalations."""
     try:
@@ -98,7 +154,7 @@ def predict_complaint(payload: PredictRequest) -> dict[str, Any]:
         raise HTTPException(status_code=503, detail="Model artifacts are missing.") from exc
 
 
-@app.get("/model/metrics")
+@app.get("/model/metrics", tags=["Service"])
 def model_metrics() -> dict[str, Any]:
     """Return the classifier's results on the held-out test month."""
     path = Path(load_config("configs/config.yaml")["paths"]["reports_dir"]) / "test_metrics.json"
@@ -107,19 +163,19 @@ def model_metrics() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@app.get("/analytics/products")
+@app.get("/analytics/products", tags=["Data"])
 def analytics_products() -> list[str]:
     """List the financial products, largest first."""
     return _analytics(services.list_products)
 
 
-@app.get("/analytics/questions")
+@app.get("/analytics/questions", tags=["Data"])
 def analytics_questions() -> list[str]:
     """List the prepared analytics questions."""
     return services.list_questions()
 
 
-@app.post("/analytics/query")
+@app.post("/analytics/query", tags=["Data"])
 def analytics_query(payload: AnalyticsRequest) -> dict[str, Any]:
     """Run one prepared question without calling the LLM."""
     if payload.question not in services.list_questions():
@@ -127,7 +183,7 @@ def analytics_query(payload: AnalyticsRequest) -> dict[str, Any]:
     return _analytics(services.run_question, payload.question)
 
 
-@app.get("/analytics/overview")
+@app.get("/analytics/overview", tags=["Data"])
 def analytics_overview(product: str | None = None) -> dict[str, Any]:
     """Return dashboard aggregates, optionally for one product."""
     if product is not None and product not in _analytics(services.list_products):
@@ -143,7 +199,7 @@ def _analytics(operation: Callable, *args: object) -> Any:
         raise HTTPException(status_code=503, detail="Analytics data is unavailable.") from exc
 
 
-@app.post("/ask")
+@app.post("/ask", tags=["AI assistant"])
 def ask_question(payload: AskRequest) -> dict[str, Any]:
     """Answer a question about the data with the AI assistant."""
     return _assistant(
@@ -156,7 +212,7 @@ def ask_question(payload: AskRequest) -> dict[str, Any]:
     )
 
 
-@app.post("/ask/explain")
+@app.post("/ask/explain", tags=["AI assistant"])
 def explain_answer(payload: ExplainRequest) -> dict[str, Any]:
     """Describe the session's last result in words."""
     result = _assistant(assistant.explain, payload.session_id)
@@ -175,7 +231,7 @@ def _assistant(operation: Callable, *args: object) -> Any:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-@app.post("/escalate", response_model=EscalationResponse)
+@app.post("/escalate", tags=["AI assistant"], response_model=EscalationResponse)
 def escalate_complaint(payload: EscalationRequest) -> EscalationResponse:
     """Investigate an escalated complaint using CfpbAgent and DuckDB analytics."""
     config = load_config("configs/config.yaml")

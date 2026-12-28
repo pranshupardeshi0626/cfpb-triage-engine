@@ -44,17 +44,23 @@ Every figure here is measured on 9,210 complaints from July 2026 and saved in [`
 
 ## See It in Action
 
-### Classify a complaint and see why
+### Understand it in seconds
 
-The app shows the suggested product, how confident the model is, and the words that drove the decision. Here the model is 99% sure, but the mention of identity theft still sends the complaint to a person.
+The start page sorts three example complaints live, one for each possible outcome: a clear case, an unsure one, and a risky one.
 
-![Classifying a complaint about identity theft](docs/images/classify.png)
+![Start page showing three complaints sorted live](docs/images/home.png)
+
+### Check a complaint and see why
+
+The app shows where the complaint goes, how confident the model is, and the words that drove the decision. Here the model is 99% sure, but the mention of identity theft still sends the complaint to a person.
+
+![Checking a complaint about identity theft](docs/images/classify.png)
 
 ### Explore 3.8 million complaints
 
 Filter by product to compare trends, issues, companies, states, and late responses.
 
-![Analytics dashboard](docs/images/overview.png)
+![Complaints dashboard](docs/images/overview.png)
 
 ### Ask questions in plain English (optional)
 
@@ -125,7 +131,9 @@ The same features are available as a REST API:
 uvicorn app.api:app --port 8000
 ```
 
-Interactive documentation is at `http://localhost:8000/docs`.
+Open `http://localhost:8000` for interactive documentation, where you can send a test complaint from the browser.
+
+![Interactive API documentation](docs/images/api.png)
 
 | Endpoint | Purpose |
 | :--- | :--- |

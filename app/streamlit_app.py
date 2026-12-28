@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import api_client, backend, ui
-from app.views import about, ask, classify, explore, overview
+from app.views import about, ask, classify, explore, home, overview
 
 REPOSITORY = "https://github.com/pranshupardeshi0626/cfpb-triage-engine"
 load_dotenv()
@@ -53,16 +53,22 @@ def main() -> None:
     )
     ui.apply_styles()
     health = _connect()
+    triage = st.Page(
+        classify.render, title="Check a complaint", url_path="triage", icon=":material/alt_route:"
+    )
+    st.session_state["triage_page"] = triage
     pages = [
+        st.Page(home.render, title="Start here", icon=":material/home:", default=True),
+        triage,
         st.Page(
-            overview.render,
-            title="Overview",
-            url_path="overview",
-            icon=":material/monitoring:",
-            default=True,
+            overview.render, title="Dashboard", url_path="overview", icon=":material/monitoring:"
         ),
-        st.Page(classify.render, title="Triage", url_path="triage", icon=":material/alt_route:"),
-        st.Page(explore.render, title="Explore", url_path="explore", icon=":material/query_stats:"),
+        st.Page(
+            explore.render,
+            title="Common questions",
+            url_path="explore",
+            icon=":material/query_stats:",
+        ),
     ]
     st.session_state["ai_enabled"] = health.get("llm_backend") == "claude"
     if st.session_state["ai_enabled"]:

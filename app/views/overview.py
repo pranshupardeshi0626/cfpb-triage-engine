@@ -66,7 +66,7 @@ def _by_product(rows: list[dict], period: str) -> None:
 def render() -> None:
     """Render the dashboard."""
     heading, control = st.columns([2, 1], vertical_alignment="bottom")
-    heading.title("Complaints overview")
+    heading.title("Complaints dashboard")
     try:
         choice = control.selectbox("Product", [ALL, *_products()])
         data = _overview(None if choice == ALL else choice)
@@ -78,6 +78,11 @@ def render() -> None:
     start, end = pd.to_datetime([totals["first_date"], totals["last_date"]])
     heading.caption(f"CFPB consumer complaints received {start:%d %b %Y} to {end:%d %b %Y}")
     period = f"{_month(final[0])} to {_month(final[-1])}" if final else "no final months yet"
+
+    if choice == ALL:
+        top = data["products"][0]
+        share = top["complaints"] / totals["complaints"]
+        st.markdown(f"**{share:.0%} of complaints** are about {top['name'].lower()}.")
 
     monthly = pd.DataFrame(data["monthly"])
     busiest = monthly.loc[monthly["complaints"].idxmax()]

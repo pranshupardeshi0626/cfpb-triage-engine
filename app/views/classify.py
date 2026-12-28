@@ -6,29 +6,12 @@ import pandas as pd
 import streamlit as st
 
 from app import api_client, charts, ui
+from app.samples import SAMPLES
 from app.views.ask import render_investigation
 
 MIN_WORDS = 5
 MAX_CHARS = 20_000
 HISTORY_ROWS = 10
-SAMPLES = {
-    "Debt collection harassment": (
-        "A debt collector called my phone repeatedly about a XXXX medical bill I already paid "
-        "in XX/XX/2026 and refused to send written debt validation."
-    ),
-    "Credit card billing dispute": (
-        "My credit card issuer charged {$350.00} in unauthorized annual fees and refused to open "
-        "a billing dispute after I submitted my statement."
-    ),
-    "High-risk fraud / CFPB escalation": (
-        "Someone opened an unauthorized credit account using identity theft and fraud. "
-        "My attorney advised me to file with the CFPB after the bank ignored our dispute."
-    ),
-    "Mortgage escrow error": (
-        "My mortgage servicer misapplied my monthly escrow payment and reported a late fee to "
-        "the credit bureaus despite my on-time bank transfer."
-    ),
-}
 
 
 def _use_sample() -> None:
@@ -38,22 +21,12 @@ def _use_sample() -> None:
 
 
 def _render_result(result: dict) -> None:
-    triggers = result["regulatory_triggers"]
     with st.container(border=True):
         st.html("".join(ui.badge(kind) for kind in ui.decision(result)))
         left, right = st.columns(2, gap="large")
         with left:
-            st.caption("Suggested product")
-            st.subheader(result["predicted_product"])
-            reasons = []
-            if result["needs_review"]:
-                reasons.append("the model is not confident enough")
-            if triggers:
-                reasons.append(f"the text mentions {', '.join(triggers)}")
-            if reasons:
-                st.markdown(f"**Send to a person** because {' and '.join(reasons)}.")
-            else:
-                st.markdown("**Route automatically.** Confidence is high and no risk terms appear.")
+            st.subheader(ui.destination(result))
+            st.markdown(ui.reason(result))
         with right:
             st.metric("Confidence", f"{result['confidence']:.0%}")
             st.html(ui.confidence_meter(result["confidence"], result["confidence_threshold"]))
@@ -61,6 +34,7 @@ def _render_result(result: dict) -> None:
     left, right = st.columns(2)
     with left, st.container(border=True, height="stretch"):
         st.subheader("Closest matches")
+        st.caption("How likely each product is, according to the model.")
         df = pd.DataFrame(result["top_predictions"])
         table = df.assign(probability=(df["probability"] * 100).round(1))
         table = table.set_axis(["Product", "Probability (%)"], axis=1)
@@ -68,6 +42,7 @@ def _render_result(result: dict) -> None:
         charts.show(chart, table, key="chart_matches")
     with right, st.container(border=True, height="stretch"):
         st.subheader("Words that led to this")
+        st.caption("A longer bar means the word pushed harder toward this product.")
         if result["top_words"]:
             df = pd.DataFrame(result["top_words"])
             table = df.set_axis(["Word or phrase", "Weight"], axis=1)
@@ -110,8 +85,8 @@ def _render_history() -> None:
 
 def render() -> None:
     """Render the triage page."""
-    st.title("Triage a complaint")
-    st.caption("Paste a complaint to see which product team should handle it.")
+    st.title("Check a complaint")
+    st.caption("Pick an example or paste your own to see which team should handle it, and why.")
     with st.container(border=True):
         st.selectbox(
             "Try an example",
@@ -131,7 +106,7 @@ def render() -> None:
             help="Leave out names, account numbers and contact details. This app does not save "
             "the text.",
         )
-        clicked = st.button("Classify", type="primary", icon=":material/bolt:")
+        clicked = st.button("Find the right team", type="primary", icon=":material/bolt:")
     if clicked:
         st.session_state.pop("classified", None)
         st.session_state.pop("last_escalation", None)
@@ -139,7 +114,7 @@ def render() -> None:
             st.warning(f"Enter at least {MIN_WORDS} words.", icon=":material/edit:")
             return
         try:
-            with st.spinner("Classifying..."):
+            with st.spinner("Reading the complaint..."):
                 result = api_client.predict(narrative)
         except api_client.ApiError as exc:
             ui.failure(exc)

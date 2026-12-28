@@ -8,19 +8,18 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.ui import BLUE, INK, LINE, MUTED, mode
+from app.ui import BLUE, INK, LINE, MUTED
 
 ROW_HEIGHT = 46
 MONTH_HEIGHT = 8 * ROW_HEIGHT
 
 
 def _figure(bar: go.Bar, height: int, bottom: int = 0) -> go.Figure:
-    m = mode()
     figure = go.Figure(bar)
     figure.update_traces(
-        marker={"color": BLUE[m], "cornerradius": 4},
+        marker={"color": BLUE, "cornerradius": 4},
         textposition="outside",
-        textfont={"color": INK[m], "size": 12},
+        textfont={"color": INK, "size": 12},
         cliponaxis=False,
         constraintext="none",  # otherwise Plotly shrinks labels to fit thin bars
         hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>",
@@ -30,10 +29,10 @@ def _figure(bar: go.Bar, height: int, bottom: int = 0) -> go.Figure:
         margin={"l": 0, "r": 0, "t": 8, "b": bottom},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font={"family": "Inter, system-ui, 'Segoe UI', sans-serif", "color": MUTED[m], "size": 12},
+        font={"family": "Inter, system-ui, 'Segoe UI', sans-serif", "color": MUTED, "size": 12},
         hoverlabel={
-            "bgcolor": "#0F172A",
-            "bordercolor": "#0F172A",
+            "bgcolor": "#1E293B",
+            "bordercolor": "#475569",
             "font": {"color": "#F8FAFC", "size": 13},
             "align": "left",
         },
@@ -78,7 +77,7 @@ def ranked_bars(
             xanchor="left",
             yshift=17,
             xshift=-2,
-            font={"color": MUTED[mode()], "size": 12},
+            font={"color": MUTED, "size": 12},
         )
     largest = float(df[value].max() or 1)
     figure.update_xaxes(visible=False, range=[0, largest * 1.2], fixedrange=True)
@@ -102,7 +101,7 @@ def month_columns(df: pd.DataFrame, month: str, value: str, value_title: str) ->
         MONTH_HEIGHT,
         bottom=28,
     )
-    figure.update_xaxes(type="category", showgrid=False, linecolor=LINE[mode()], fixedrange=True)
+    figure.update_xaxes(type="category", showgrid=False, linecolor=LINE, fixedrange=True)
     figure.update_yaxes(
         visible=False, range=[0, float(df[value].max() or 1) * 1.12], fixedrange=True
     )

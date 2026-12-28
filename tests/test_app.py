@@ -14,6 +14,7 @@ from agent.context import build_context
 from agent.tools import DEMO_DB, PREPARED_QUESTIONS, DataTools, ToolError, resolve_db_path
 from app import api_client, assistant, backend, services, ui
 from app.api import app
+from app.samples import OUTCOMES, SAMPLES
 from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
@@ -85,8 +86,7 @@ def test_full_app_starts():
     at = AppTest.from_file(
         str(Path("app/streamlit_app.py").resolve()), default_timeout=TIMEOUT
     ).run()
-    assert not at.exception and at.title[0].value == "Complaints overview"
-    assert at.metric[0].value == f"{services.overview()['totals']['complaints']:,}"
+    assert not at.exception and at.title[0].value == "Get every complaint to the right team"
 
 
 def test_overview_filter():
@@ -120,12 +120,13 @@ def test_triage_page_routes_and_validates():
     at.text_area[0].set_value("too short").run()
     at.button[0].click().run()
     assert "at least 5 words" in at.warning[0].value
-    at.selectbox[0].select("High-risk fraud / CFPB escalation").run()
+    at.selectbox[0].select("Risky case: identity theft").run()
     at.button[0].click().run()
     assert not at.exception and "High-Risk Escalation" in html(at)
-    assert any("Send to a person" in m.value and "fraud" in m.value for m in at.markdown)
+    assert any("mentions identity theft" in m.value for m in at.markdown)
+    assert any("Goes to a person" in heading.value for heading in at.subheader)
     assert all("AI" not in e.label for e in at.expander)
-    at.selectbox[0].select("Mortgage escrow error").run()
+    at.selectbox[0].select("Mortgage payment error").run()
     assert not at.metric  # a result is never shown beside text it does not belong to
     at.button[0].click().run()
     assert len(at.dataframe[-1].value) == 2  # both decisions are listed
@@ -145,6 +146,27 @@ def test_routing_badges(needs_review, triggers, expected):
     assert ui.decision(result) == expected
 
 
+@needs_model
+def test_start_page_shows_every_outcome_and_opens_an_example():
+    results = [services.classify(SAMPLES[name]) for name in OUTCOMES]
+    assert [ui.decision(result) for result in results] == [["auto"], ["review"], ["risk"]]
+    script = str(Path("app/streamlit_app.py").resolve())
+    at = AppTest.from_file(script, default_timeout=TIMEOUT).run()
+    assert not at.exception and not at.error
+    for label in ("Auto-Routed", "Human Review", "High-Risk Escalation"):
+        assert label in html(at)
+    at.button(key="open_risk").click().run()
+    assert not at.exception and at.title[0].value == "Check a complaint"
+    assert at.text_area[0].value == SAMPLES[OUTCOMES[2]]
+    assert any("identity theft" in m.value for m in at.markdown)
+
+
+def test_api_address_opens_the_dark_documentation():
+    response = TestClient(app).get("/")
+    assert response.url.path == "/docs" and response.status_code == 200
+    assert "invert" in response.text and "/openapi.json" in response.text
+
+
 def test_about_page_shows_measured_accuracy():
     at = page("about")
     metrics = json.loads(Path("reports/test_metrics.json").read_text(encoding="utf-8"))
@@ -156,7 +178,7 @@ def test_about_page_shows_measured_accuracy():
 def test_frontend_never_loads_models_or_the_database():
     code = (
         "import sys; from app import backend, charts, ui; "
-        "from app.views import about, ask, classify, explore, overview; "
+        "from app.views import about, ask, classify, explore, home, overview; "
         "print(sorted({m.split('.')[0] for m in sys.modules} "
         "& {'duckdb', 'sklearn', 'joblib', 'agent', 'src', 'anthropic'}))"
     )
@@ -164,7 +186,7 @@ def test_frontend_never_loads_models_or_the_database():
     assert result.stdout.strip() == "[]", result.stderr
 
 
-@pytest.mark.parametrize("name", ["overview", "explore", "classify"])
+@pytest.mark.parametrize("name", ["home", "overview", "explore", "classify"])
 def test_pages_explain_when_the_api_is_down(monkeypatch, name):
     def refuse(request):
         raise httpx.ConnectError("secret-host refused")

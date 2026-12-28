@@ -45,7 +45,7 @@ def _value_column(columns: list[str]) -> str:
 
 def render() -> None:
     """Render the prepared-question page."""
-    st.title("Explore the data")
+    st.title("Common questions")
     st.caption("Pick a question to see the answer as a chart and a table.")
     try:
         question = st.selectbox("Question", _questions(), width=560)
