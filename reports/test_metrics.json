@@ -5,6 +5,8 @@
   "ece": 0.034107,
   "auto_coverage": 0.7302,
   "auto_accuracy": 0.9033,
+  "app_auto_coverage": 0.4937,
+  "app_auto_accuracy": 0.9068,
   "per_class": [
     {
       "product": "Debt collection",

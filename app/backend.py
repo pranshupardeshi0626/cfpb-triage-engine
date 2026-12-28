@@ -20,8 +20,7 @@ from app import api_client
 
 logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
-PORT = 8000
-START_TIMEOUT_S = 90
+START_TIMEOUT_S = 180
 
 _lock = threading.Lock()
 _process: subprocess.Popen | None = None
@@ -35,12 +34,8 @@ def _healthy() -> bool:
         return False
 
 
-def _choose_port() -> int:
-    """Return the usual port, or any free one when another program is using it."""
-    with socket.socket() as probe:
-        probe.settimeout(1)
-        if probe.connect_ex(("127.0.0.1", PORT)) != 0:
-            return PORT
+def _free_port() -> int:
+    """Return a port the system says is free, so another program can't block the start."""
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         return probe.getsockname()[1]
@@ -63,7 +58,7 @@ def ensure_running(retry: bool = False) -> None:
             _found_running = True
             return
         if _process is None or _process.poll() is not None:
-            port = _choose_port()
+            port = _free_port()
             command = [sys.executable, "-m", "uvicorn", "app.api:app"]
             command += ["--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"]
             _process = subprocess.Popen(command, cwd=ROOT)

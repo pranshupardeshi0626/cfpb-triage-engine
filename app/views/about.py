@@ -47,5 +47,9 @@ def _render_quality(metrics: dict) -> None:
     st.subheader("Measured on unseen July 2026 complaints")
     cards = st.columns(3)
     cards[0].metric("Correct overall", f"{metrics['accuracy']:.0%}", border=True)
-    cards[1].metric("Routed automatically", f"{metrics['auto_coverage']:.0%}", border=True)
-    cards[2].metric("Correct when automatic", f"{metrics['auto_accuracy']:.0%}", border=True)
+    cards[1].metric("Routed automatically", f"{metrics['app_auto_coverage']:.0%}", border=True)
+    cards[2].metric("Correct when automatic", f"{metrics['app_auto_accuracy']:.0%}", border=True)
+    st.caption(
+        f"The model is confident enough on {metrics['auto_coverage']:.0%} of complaints. Those "
+        "that mention a risk term still go to a person, so fewer are fully automatic."
+    )

@@ -1,4 +1,4 @@
-"""One-time guarded evaluation on the held-out July test split."""
+"""Guarded, logged evaluation on the held-out July test split."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agent.tools import check_regulatory_triggers
 from src.calibrate import compute_calibration_stats, load_temperature, softmax
 from src.data import load_config
 from src.evaluate import compute_metrics, save_confusion_matrix
@@ -26,7 +27,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Score test.parquet once, save test_metrics.json, and append to test_eval_audit.log."""
+    """Score test.parquet, save test_metrics.json, and append to test_eval_audit.log."""
     args = parse_args()
     if not args.confirm_final_test:
         raise SystemExit("Aborted: pass --confirm-final-test only after final approval.")
@@ -49,6 +50,10 @@ def main() -> None:
 
     threshold = config["review_threshold"]
     auto_mask = probs.max(axis=1) >= threshold
+    # The app also sends complaints that mention a risk term to a person.
+    keywords = config["agent"]["escalation_keywords"]
+    risky = np.array([bool(check_regulatory_triggers(t, keywords)) for t in test_df["text"]])
+    app_mask = auto_mask & ~risky
     metrics["per_class"].to_csv(reports_dir / "test_per_class.csv", index=False)
     result = {
         "rows": len(test_df),
@@ -57,6 +62,8 @@ def main() -> None:
         "ece": cal_stats["ece"],
         "auto_coverage": round(float(auto_mask.mean()), 4),
         "auto_accuracy": round(float((y_pred[auto_mask] == y_true[auto_mask]).mean()), 4),
+        "app_auto_coverage": round(float(app_mask.mean()), 4),
+        "app_auto_accuracy": round(float((y_pred[app_mask] == y_true[app_mask]).mean()), 4),
         "per_class": metrics["per_class"].to_dict(orient="records"),
     }
     (reports_dir / "test_metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")

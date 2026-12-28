@@ -149,6 +149,8 @@ def test_about_page_shows_measured_accuracy():
     at = page("about")
     metrics = json.loads(Path("reports/test_metrics.json").read_text(encoding="utf-8"))
     assert at.metric[0].value == f"{metrics['accuracy']:.0%}"
+    assert at.metric[1].value == f"{metrics['app_auto_coverage']:.0%}"
+    assert at.metric[2].value == f"{metrics['app_auto_accuracy']:.0%}"
 
 
 def test_frontend_never_loads_models_or_the_database():
@@ -197,7 +199,6 @@ def test_backend_starts_even_when_another_program_has_the_port(monkeypatch):
     monkeypatch.setattr(api_client, "_client", lambda: api_client._connect(api_client.base_url()))
     monkeypatch.setattr(api_client, "_local_url", None)
     monkeypatch.setattr(api_client, "DEFAULT_URL", f"http://127.0.0.1:{other.server_port}")
-    monkeypatch.setattr(backend, "PORT", other.server_port)
     monkeypatch.setattr(backend, "_process", None)
     monkeypatch.setattr(backend, "_found_running", False)
     try:

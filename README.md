@@ -28,14 +28,19 @@ This project takes the middle path: **automate the clear cases and hand the unce
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/routing-dark.svg">
-  <img alt="Of 100 complaints, 66 are routed to the right team automatically, 27 are sent to a person, and 7 are routed to the wrong team." src="docs/images/routing-light.svg" width="100%">
+  <img alt="Of 100 complaints, 45 go to the right team automatically, 50 go to a person, and 5 go to the wrong team." src="docs/images/routing-light.svg" width="100%">
 </picture>
 
 | Accuracy when routed automatically | Complaints routed automatically | Accuracy with no human review | Product categories |
 | :---: | :---: | :---: | :---: |
-| **90.3%** | **73%** | 81.6% | 11 |
+| **90.7%** | **49%** | 81.6% | 11 |
 
-Asking for help on the hardest 27% of complaints raises accuracy on the rest from 81.6% to 90.3%. These figures use the confidence threshold alone; the app also sends complaints with high-risk wording to a person, so fewer are fully automatic in practice.
+A complaint goes to a person for one of two reasons:
+
+- **The model is unsure (27%).** Setting these aside raises accuracy on the rest from 81.6% to 90.3%.
+- **The model is confident, but the text mentions a risk such as fraud or a lawyer (24%).** These are held back for safety, not because the model is likely to be wrong.
+
+Every figure here is measured on 9,210 complaints from July 2026 and saved in [`reports/test_metrics.json`](reports/test_metrics.json). A test fails if this section stops matching that file.
 
 ## See It in Action
 
